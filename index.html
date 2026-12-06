@@ -192,41 +192,58 @@
         <button type="button" id="closeSettingsBtn" class="w-8 h-8 rounded-full bg-pink-100 text-pink-600 font-bold">✕</button>
       </div>
 
-      <!-- Gemini API 키 설정 -->
-      <div class="bg-pink-50/80 border-2 border-pink-100 rounded-2xl p-3.5 mb-4">
-        <div class="flex items-center justify-between mb-1.5">
-          <span class="font-cute text-sm text-pink-600">🔑 Gemini API 키</span>
-          <span id="apiKeyStatusBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-600">미등록</span>
-        </div>
-        <p class="text-[11px] text-slate-500 mb-2 leading-relaxed">
-          <strong>Gemini 미리보기</strong>에서는 키 없이 자동 작동해요! GitHub Pages 등 외부 웹사이트에서 실행할 때만 Google AI Studio 키(<code>AIza...</code>)를 입력해 주세요.
-        </p>
-        <div class="flex gap-1.5 mb-2">
-          <input id="apiKeyInput" type="password" placeholder="AIzaSy..." class="flex-1 px-3 py-2 rounded-xl bg-white border-2 border-pink-200 text-xs focus:outline-none focus:border-pink-400" />
-          <button type="button" id="toggleApiVisibleBtn" class="px-2.5 rounded-xl bg-white border-2 border-pink-200 text-xs">👁️</button>
-        </div>
-        <div class="flex gap-1.5">
-          <button type="button" id="saveApiKeyBtn" class="pop-btn flex-1 py-2 rounded-xl bg-gradient-to-r from-pink-500 to-purple-500 text-white font-cute text-xs border border-white">
-            💾 API 키 저장
-          </button>
-          <button type="button" id="clearApiKeyBtn" class="pop-btn px-3 py-2 rounded-xl bg-white text-rose-500 font-cute text-xs border border-rose-200">
-            삭제
+      <!-- 보호자 비밀번호 인증 단계 -->
+      <div id="settingsAuthView" class="bg-purple-50/80 border-2 border-purple-100 rounded-2xl p-4 text-center">
+        <div class="text-3xl mb-1.5">🔐</div>
+        <h3 class="font-cute text-base text-purple-700 mb-1">보호자 비밀번호 확인</h3>
+        <p class="text-[11px] text-slate-500 mb-3">API 키 보호를 위해 비밀번호 4자리를 입력해 주세요.</p>
+        <div class="flex gap-1.5 max-w-[240px] mx-auto">
+          <input id="settingsAuthInput" type="password" inputmode="numeric" maxlength="4" placeholder="비밀번호 4자리" class="flex-1 px-3 py-2 rounded-xl bg-white border-2 border-purple-200 text-center text-sm tracking-widest focus:outline-none focus:border-purple-400" />
+          <button type="button" id="settingsAuthBtn" class="pop-btn px-4 py-2 rounded-xl bg-gradient-to-r from-pink-500 to-purple-500 text-white font-cute text-xs border border-white shrink-0">
+            확인
           </button>
         </div>
+        <p id="settingsAuthError" class="text-[11px] font-bold text-rose-500 mt-2 hidden"></p>
       </div>
 
-      <!-- 비밀번호 변경 -->
-      <div class="bg-purple-50/80 border-2 border-purple-100 rounded-2xl p-3.5">
-        <span class="font-cute text-sm text-purple-700 block mb-1.5">🔒 입장 비밀번호 변경 (숫자 4자리)</span>
-        <div class="flex flex-col gap-1.5">
-          <input id="currentPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="현재 비밀번호 4자리 입력" class="w-full px-3 py-2 rounded-xl bg-white border-2 border-purple-200 text-xs focus:outline-none focus:border-purple-400" />
+      <!-- 인증 통과 후 표시되는 실제 설정 영역 -->
+      <div id="settingsContentView" class="hidden">
+        <!-- Gemini API 키 설정 -->
+        <div class="bg-pink-50/80 border-2 border-pink-100 rounded-2xl p-3.5 mb-4">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="font-cute text-sm text-pink-600">🔑 Gemini API 키</span>
+            <span id="apiKeyStatusBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-600">미등록</span>
+          </div>
+          <p class="text-[11px] text-slate-500 mb-2 leading-relaxed">
+            <strong>Gemini 미리보기</strong>에서는 키 없이 자동 작동해요! GitHub Pages 등 외부 웹사이트에서 실행할 때만 Google AI Studio 키(<code>AIza...</code>)를 입력해 주세요.
+          </p>
+          <div class="flex gap-1.5 mb-2">
+            <input id="apiKeyInput" type="password" placeholder="AIzaSy..." class="flex-1 px-3 py-2 rounded-xl bg-white border-2 border-pink-200 text-xs focus:outline-none focus:border-pink-400" />
+            <button type="button" id="toggleApiVisibleBtn" class="px-2.5 rounded-xl bg-white border-2 border-pink-200 text-xs">👁️</button>
+          </div>
           <div class="flex gap-1.5">
-            <input id="newPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="새 비밀번호 4자리" class="flex-1 px-3 py-2 rounded-xl bg-white border-2 border-purple-200 text-xs focus:outline-none focus:border-purple-400" />
-            <button type="button" id="savePinBtn" class="pop-btn px-4 py-2 rounded-xl bg-purple-500 text-white font-cute text-xs border border-white">
-              변경
+            <button type="button" id="saveApiKeyBtn" class="pop-btn flex-1 py-2 rounded-xl bg-gradient-to-r from-pink-500 to-purple-500 text-white font-cute text-xs border border-white">
+              💾 API 키 저장
+            </button>
+            <button type="button" id="clearApiKeyBtn" class="pop-btn px-3 py-2 rounded-xl bg-white text-rose-500 font-cute text-xs border border-rose-200">
+              삭제
             </button>
           </div>
-          <p id="pinChangeErrorMsg" class="text-[11px] font-bold text-rose-500 hidden"></p>
+        </div>
+
+        <!-- 비밀번호 변경 -->
+        <div class="bg-purple-50/80 border-2 border-purple-100 rounded-2xl p-3.5">
+          <span class="font-cute text-sm text-purple-700 block mb-1.5">🔒 입장 비밀번호 변경 (숫자 4자리)</span>
+          <div class="flex flex-col gap-1.5">
+            <input id="currentPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="현재 비밀번호 4자리 입력" class="w-full px-3 py-2 rounded-xl bg-white border-2 border-purple-200 text-xs focus:outline-none focus:border-purple-400" />
+            <div class="flex gap-1.5">
+              <input id="newPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="새 비밀번호 4자리" class="flex-1 px-3 py-2 rounded-xl bg-white border-2 border-purple-200 text-xs focus:outline-none focus:border-purple-400" />
+              <button type="button" id="savePinBtn" class="pop-btn px-4 py-2 rounded-xl bg-purple-500 text-white font-cute text-xs border border-white">
+                변경
+              </button>
+            </div>
+            <p id="pinChangeErrorMsg" class="text-[11px] font-bold text-rose-500 hidden"></p>
+          </div>
         </div>
       </div>
     </div>
@@ -768,6 +785,10 @@
 
       // 보호자 설정창
       const settingsModal = document.getElementById('settingsModal');
+      const settingsAuthView = document.getElementById('settingsAuthView');
+      const settingsContentView = document.getElementById('settingsContentView');
+      const settingsAuthInput = document.getElementById('settingsAuthInput');
+      const settingsAuthError = document.getElementById('settingsAuthError');
       const apiKeyInput = document.getElementById('apiKeyInput');
       const apiStatusBadge = document.getElementById('apiKeyStatusBadge');
 
@@ -786,23 +807,58 @@
         }
       }
 
+      function verifySettingsAuth() {
+        const val = settingsAuthInput.value.trim();
+        if (val === getSavedPin()) {
+          syncApiUI();
+          document.getElementById('currentPinInput').value = '';
+          document.getElementById('newPinInput').value = '';
+          const errEl = document.getElementById('pinChangeErrorMsg');
+          errEl.textContent = '';
+          errEl.classList.add('hidden');
+          settingsAuthError.textContent = '';
+          settingsAuthError.classList.add('hidden');
+          settingsAuthView.classList.add('hidden');
+          settingsContentView.classList.remove('hidden');
+        } else {
+          settingsAuthError.textContent = '비밀번호가 틀렸어요! 다시 입력해 주세요.';
+          settingsAuthError.classList.remove('hidden');
+          settingsAuthInput.value = '';
+          settingsAuthInput.focus();
+        }
+      }
+
       function openSettings() {
-        syncApiUI();
-        document.getElementById('currentPinInput').value = '';
-        document.getElementById('newPinInput').value = '';
-        const errEl = document.getElementById('pinChangeErrorMsg');
-        errEl.textContent = '';
-        errEl.classList.add('hidden');
+        settingsAuthInput.value = '';
+        settingsAuthError.textContent = '';
+        settingsAuthError.classList.add('hidden');
+        settingsAuthView.classList.remove('hidden');
+        settingsContentView.classList.add('hidden');
         settingsModal.classList.remove('hidden');
         settingsModal.classList.add('flex');
+        setTimeout(() => settingsAuthInput.focus(), 80);
       }
+
       function closeSettings() {
         settingsModal.classList.add('hidden');
         settingsModal.classList.remove('flex');
+        settingsAuthInput.value = '';
+        settingsAuthView.classList.remove('hidden');
+        settingsContentView.classList.add('hidden');
       }
 
       document.getElementById('openSettingsBtn').addEventListener('click', openSettings);
       document.getElementById('closeSettingsBtn').addEventListener('click', closeSettings);
+      document.getElementById('settingsAuthBtn').addEventListener('click', verifySettingsAuth);
+      settingsAuthInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') verifySettingsAuth();
+      });
+      settingsAuthInput.addEventListener('input', () => {
+        settingsAuthError.classList.add('hidden');
+        if (settingsAuthInput.value.length === 4) {
+          setTimeout(verifySettingsAuth, 120);
+        }
+      });
       settingsModal.addEventListener('click', (e) => {
         if (e.target === settingsModal) closeSettings();
       });
