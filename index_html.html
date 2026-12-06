@@ -1,0 +1,2271 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>드림 팝! 매지컬 스타일 스튜디오 (DREAM POP! MAGICAL STUDIO)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #5b3e5c;
+      --pink: #ff77b7;
+      --lav: #b78cff;
+      --mint: #7de8d0;
+    }
+
+    /* 전체 페이지 스크롤 완전 제거 (100dvh 고정 Split-View) */
+    html, body {
+      height: 100dvh;
+      width: 100vw;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      font-family: 'Noto Sans KR', sans-serif;
+      background: linear-gradient(135deg, #ffe8f5 0%, #f1e8ff 50%, #e2f8f5 100%);
+      color: var(--ink);
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .font-cute { font-family: 'Jua', 'Noto Sans KR', sans-serif; }
+
+    .bg-dots {
+      background-image:
+        radial-gradient(rgba(255, 119, 183, 0.16) 1.5px, transparent 1.5px),
+        radial-gradient(rgba(183, 140, 255, 0.14) 1.5px, transparent 1.5px);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 2.5px solid rgba(255, 255, 255, 0.96);
+      box-shadow: 0 8px 24px rgba(164, 108, 174, 0.13);
+    }
+
+    .pop-btn {
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease;
+      box-shadow: 0 3px 0 rgba(145, 92, 165, 0.25), inset 0 1.5px 0 rgba(255, 255, 255, 0.65);
+    }
+    .pop-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 0 rgba(145, 92, 165, 0.28), inset 0 1.5px 0 rgba(255, 255, 255, 0.78);
+    }
+    .pop-btn:active:not(:disabled) {
+      transform: translateY(2px) scale(0.97);
+      box-shadow: 0 1px 0 rgba(145, 92, 165, 0.22);
+    }
+    .pop-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    @keyframes shimmerGlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .magic-cta {
+      background: linear-gradient(270deg, #ff5ca8, #a774ff, #ff7eb6, #ff9966);
+      background-size: 300% 300%;
+      animation: shimmerGlow 3.6s ease infinite;
+    }
+
+    /* 캐릭터 숨쉬기 & 바운스 */
+    @keyframes idleBreath {
+      0%, 100% { transform: translateY(0px) scaleY(1); }
+      50% { transform: translateY(-2.5px) scaleY(1.008); }
+    }
+    .chibi-breath {
+      animation: idleBreath 3.2s ease-in-out infinite;
+      transform-origin: 180px 420px;
+    }
+
+    @keyframes chibiBounce {
+      0% { transform: scale(1) translateY(0); }
+      35% { transform: scale(1.05, 0.94) translateY(4px); }
+      70% { transform: scale(0.97, 1.04) translateY(-5px); }
+      100% { transform: scale(1) translateY(0); }
+    }
+    .animate-chibi-pop {
+      animation: chibiBounce 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-origin: 180px 420px;
+    }
+
+    /* 마법봉 반짝임 & 펫 둥실 */
+    @keyframes wandTwinkle {
+      0%, 100% { opacity: 0.45; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+    .wand-sparkle {
+      animation: wandTwinkle 1.4s ease-in-out infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    @keyframes petFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    .pet-float { animation: petFloat 2.4s ease-in-out infinite; }
+
+    /* 파티클 & 컨페티 */
+    @keyframes sparklePop {
+      0% { transform: translate(0, 0) scale(0.3) rotate(0deg); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) scale(1.25) rotate(130deg); opacity: 0; }
+    }
+    .sparkle-fx {
+      position: absolute;
+      pointer-events: none;
+      z-index: 30;
+      animation: sparklePop 0.6s ease-out forwards;
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(720deg); opacity: 0.2; }
+    }
+    .confetti-piece {
+      position: fixed;
+      top: -15px;
+      pointer-events: none;
+      z-index: 120;
+      animation: confettiFall var(--dur) linear forwards;
+    }
+
+    @keyframes gachaShake {
+      0%, 100% { transform: rotate(0deg); }
+      20% { transform: rotate(-8deg) scale(1.04); }
+      40% { transform: rotate(8deg) scale(1.04); }
+      60% { transform: rotate(-6deg); }
+      80% { transform: rotate(6deg); }
+    }
+    .gacha-shaking { animation: gachaShake 0.45s ease-in-out 2; }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .animate-spin-slow { animation: spinSlow 5s linear infinite; }
+
+    /* 비밀번호 오답 흔들림 애니메이션 */
+    @keyframes pinShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-10px); }
+      40% { transform: translateX(10px); }
+      60% { transform: translateX(-8px); }
+      80% { transform: translateX(8px); }
+    }
+    .animate-pin-shake { animation: pinShake 0.38s ease-in-out; }
+
+    .wardrobe-card { transition: all 0.13s ease; }
+    .wardrobe-card.selected {
+      border-color: #ff4fa3;
+      background: linear-gradient(180deg, #fff0f8 0%, #ffe0f0 100%);
+      box-shadow: 0 0 0 2.5px rgba(255, 79, 163, 0.25);
+      transform: translateY(-1px);
+    }
+    .wardrobe-card.locked { background: #f8f4fa; opacity: 0.82; }
+
+    .custom-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
+    .custom-scroll::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.5); border-radius: 999px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #f2a0ca; border-radius: 999px; }
+  </style>
+</head>
+<body class="bg-dots flex flex-col h-[100dvh] overflow-hidden">
+
+  <!-- ===================== 상단 고정 헤더 ===================== -->
+  <header class="shrink-0 bg-white/92 backdrop-blur-md border-b-2 border-pink-200 shadow-sm z-30">
+    <div class="max-w-7xl mx-auto px-2.5 py-1.5 flex items-center justify-between gap-1.5">
+      <!-- 로고 & 레벨 -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-pink-500 via-purple-500 to-teal-300 flex items-center justify-center text-white text-base sm:text-lg shadow border-2 border-white">
+          🪄
+        </div>
+        <div class="leading-tight">
+          <div class="flex items-center gap-1">
+            <h1 class="font-cute text-sm sm:text-lg bg-gradient-to-r from-pink-500 via-purple-500 to-teal-500 bg-clip-text text-transparent">
+              드림 팝! 매지컬
+            </h1>
+            <span id="hud-level" class="px-1.5 py-0.5 rounded-full bg-purple-100 text-purple-700 text-[9px] font-black">Lv.1</span>
+          </div>
+          <div class="hidden sm:flex items-center gap-1.5">
+            <span id="hud-rank" class="text-[10px] font-bold text-pink-500">새내기 마법 스타일리스트</span>
+            <div class="w-16 h-1.5 bg-pink-100 rounded-full overflow-hidden">
+              <div id="hud-exp-bar" class="h-full bg-gradient-to-r from-pink-400 to-purple-500 transition-all duration-500" style="width: 10%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4가지 모드 탭 -->
+      <nav class="flex items-center gap-0.5 sm:gap-1 bg-pink-50/90 p-0.5 sm:p-1 rounded-xl border border-pink-100">
+        <button data-mode="studio" class="mode-btn px-2 sm:px-2.5 py-1 rounded-lg font-cute text-[11px] sm:text-xs transition-all bg-gradient-to-r from-pink-500 to-purple-500 text-white shadow">
+          ✨ 스튜디오
+        </button>
+        <button data-mode="mission" class="mode-btn px-2 sm:px-2.5 py-1 rounded-lg font-cute text-[11px] sm:text-xs transition-all text-slate-600 hover:bg-white">
+          🏆 미션
+        </button>
+        <button data-mode="gacha" class="mode-btn px-2 sm:px-2.5 py-1 rounded-lg font-cute text-[11px] sm:text-xs transition-all text-slate-600 hover:bg-white">
+          🎁 가챠
+        </button>
+        <button data-mode="lookbook" class="mode-btn px-2 sm:px-2.5 py-1 rounded-lg font-cute text-[11px] sm:text-xs transition-all text-slate-600 hover:bg-white">
+          📖 화보집
+        </button>
+      <!-- 코인 & BGM/SFX & 설정/잠금 -->
+      <div class="flex items-center gap-1 shrink-0">
+        <div class="px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full bg-amber-50 border-2 border-amber-200 flex items-center gap-0.5">
+          <span class="text-xs sm:text-sm">⭐</span>
+          <span id="hud-coins" class="font-cute text-xs sm:text-sm text-amber-600">500</span>
+        </div>
+        <button id="btn-bgm" class="pop-btn px-2 py-1 rounded-lg bg-sky-100 text-sky-700 border border-white text-[10px] sm:text-xs font-bold" title="파스텔 BGM">🎵</button>
+        <button id="btn-sfx" class="pop-btn px-2 py-1 rounded-lg bg-teal-100 text-teal-700 border border-white text-[10px] sm:text-xs font-bold" title="효과음">🔊</button>
+        <button id="btn-open-settings" class="pop-btn px-2 py-1 rounded-lg bg-purple-100 text-purple-700 border border-white text-[10px] sm:text-xs font-bold" title="보호자 설정 (API 키/비밀번호)">⚙️<span class="hidden sm:inline"> 설정</span></button>
+        <button id="btn-lock-now" class="pop-btn px-2 py-1 rounded-lg bg-pink-100 text-pink-600 border border-white text-[10px] sm:text-xs font-bold" title="화면 잠그기">🔒<span class="hidden sm:inline"> 잠금</span></button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================== 메인 고정 컨테이너 (overflow-hidden) ===================== -->
+  <main class="flex-1 min-h-0 max-w-7xl w-full mx-auto p-2 sm:p-3 overflow-hidden flex flex-col">
+
+    <!-- [뷰 1 & 2: 고정 Split-View 피팅 스튜디오 / 코디 미션] -->
+    <div id="view-main" class="flex-1 min-h-0 flex flex-col md:flex-row gap-2.5 sm:gap-3 overflow-hidden">
+
+      <!-- 좌측(데스크탑 42%) / 상단(모바일 43dvh): 캐릭터 피팅 스테이지 완전 고정 -->
+      <section class="h-[43dvh] md:h-full md:w-[42%] shrink-0 flex flex-col gap-1.5 sm:gap-2 overflow-hidden">
+
+        <!-- 미션 모드 전용 미니 바 -->
+        <div id="mission-bar" class="hidden shrink-0 bg-white/95 rounded-2xl px-2.5 py-1.5 border-2 border-pink-300 shadow-sm flex items-center justify-between gap-2">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1">
+              <span class="px-1.5 py-0.5 rounded-md bg-pink-500 text-white text-[10px] font-bold shrink-0">🏆 미션</span>
+              <span id="mission-bar-title" class="font-cute text-xs sm:text-sm text-purple-800 truncate"></span>
+              <span id="mission-bar-badge" class="hidden px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-700 text-[9px] font-bold shrink-0">✅ 클리어</span>
+            </div>
+            <p id="mission-bar-desc" class="text-[10px] text-slate-500 truncate mt-0.5"></p>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button id="btn-open-mission-list" class="pop-btn px-2 py-1 rounded-xl bg-purple-100 text-purple-700 font-cute text-[11px] border border-white">목록</button>
+            <button id="btn-judge-mission" class="pop-btn px-2.5 py-1 rounded-xl bg-gradient-to-r from-amber-400 to-pink-500 text-white font-cute text-xs border border-white">🎯 심사</button>
+          </div>
+        </div>
+
+        <!-- 스테이지 카드 (남은 높이 100% 자동 맞춤) -->
+        <div class="flex-1 min-h-0 glass-card rounded-[1.5rem] p-2 flex flex-col gap-1.5 overflow-hidden">
+          <!-- 상단 뷰 전환 (0초 피팅 / AI 화보) + 얼굴유지 토글 -->
+          <div class="shrink-0 flex items-center justify-between gap-1.5">
+            <div class="flex bg-pink-50 p-0.5 rounded-xl border border-pink-100">
+              <button id="tab-view-fitting" class="px-2.5 py-0.5 rounded-lg font-cute text-[11px] sm:text-xs bg-gradient-to-r from-pink-500 to-purple-500 text-white shadow">👗 0초 피팅</button>
+              <button id="tab-view-ai" class="px-2.5 py-0.5 rounded-lg font-cute text-[11px] sm:text-xs text-slate-500 hover:bg-white">📸 AI 화보</button>
+            </div>
+            <label for="toggle-keep-face" class="flex items-center gap-1 cursor-pointer text-[10px] sm:text-xs font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-lg border border-purple-100">
+              <input id="toggle-keep-face" type="checkbox" checked class="w-3.5 h-3.5 accent-pink-500" />
+              <span>🔒 얼굴유지</span>
+            </label>
+          </div>
+
+          <!-- 캐릭터/화보 디스플레이 영역 -->
+          <div class="flex-1 min-h-0 relative rounded-2xl overflow-hidden bg-gradient-to-b from-pink-50 to-purple-50 border border-pink-100 flex items-center justify-center">
+            <div id="sparkle-layer" class="absolute inset-0 pointer-events-none overflow-hidden z-30"></div>
+
+            <!-- 1) 0초 즉시 피팅 SD 치비 SVG -->
+            <div id="stage-fitting" class="w-full h-full flex items-center justify-center">
+              <svg id="chibi-svg" viewBox="0 0 360 480" xmlns="http://www.w3.org/2000/svg" class="h-full w-auto max-w-full block">
+                <defs>
+                  <filter id="softShadow" x="-15%" y="-15%" width="130%" height="130%">
+                    <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#5b3e5c" flood-opacity="0.16" />
+                  </filter>
+                  <pattern id="chibiPlaid" width="14" height="14" patternUnits="userSpaceOnUse">
+                    <rect width="14" height="14" fill="#ff85be" />
+                    <rect y="5" width="14" height="3" fill="#ffffff" opacity="0.65" />
+                    <rect x="5" width="3" height="14" fill="#ffffff" opacity="0.65" />
+                    <rect y="11" width="14" height="2" fill="#5b3e5c" opacity="0.35" />
+                    <rect x="11" width="2" height="14" fill="#5b3e5c" opacity="0.35" />
+                  </pattern>
+                </defs>
+                <g id="chibi-bg"></g>
+                <g id="chibi-root" class="chibi-breath">
+                  <ellipse cx="180" cy="432" rx="66" ry="11" fill="#5b3e5c" opacity="0.16" />
+                  <g id="chibi-back-acc"></g>
+                  <g id="chibi-hair-back"></g>
+                  <g id="chibi-body"></g>
+                  <g id="chibi-shoes"></g>
+                  <g id="chibi-bottom"></g>
+                  <g id="chibi-top"></g>
+                  <g id="chibi-dress"></g>
+                  <g id="chibi-hair-front"></g>
+                  <g id="chibi-face"></g>
+                  <g id="chibi-wand"></g>
+                  <g id="chibi-front-acc"></g>
+                </g>
+              </svg>
+            </div>
+
+            <!-- 2) 고화질 AI 화보 뷰 -->
+            <div id="stage-ai" class="hidden w-full h-full flex items-center justify-center relative">
+              <img id="ai-photo-img" alt="고화질 AI 화보" class="hidden h-full w-auto max-w-full object-contain rounded-xl shadow" />
+              <div id="ai-empty-guide" class="p-4 text-center">
+                <div class="text-3xl sm:text-4xl mb-1.5">📸</div>
+                <p class="font-cute text-sm sm:text-base text-purple-700">아직 촬영한 AI 화보가 없어요!</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">아래 <strong>✨ AI 화보 완성</strong> 버튼을 눌러보세요.</p>
+              </div>
+            </div>
+
+            <!-- AI 로딩 오버레이 -->
+            <div id="stage-loading" class="hidden absolute inset-0 bg-gradient-to-br from-pink-100/95 via-purple-100/95 to-teal-100/95 backdrop-blur-md flex flex-col items-center justify-center p-4 text-center z-40">
+              <div class="relative w-16 h-16 flex items-center justify-center mb-2">
+                <div class="absolute inset-0 rounded-full border-4 border-dashed border-pink-400 animate-spin-slow"></div>
+                <div class="text-2xl">🪄</div>
+              </div>
+              <h3 class="font-cute text-base sm:text-lg text-purple-700">고화질 AI 화보 촬영 중...</h3>
+              <p id="loading-tip" class="text-[11px] font-bold text-pink-600 bg-white/85 px-3 py-1 rounded-full mt-1 border border-pink-200">마법의 조명 세팅 중... ✨</p>
+            </div>
+
+            <!-- AI 에러 오버레이 -->
+            <div id="stage-error" class="hidden absolute inset-0 bg-white/95 flex flex-col items-center justify-center p-4 text-center z-40">
+              <div class="text-3xl mb-1">😢</div>
+              <p id="error-title" class="font-cute text-sm text-pink-600 mb-1">앗, 카메라 연결이 잠시 끊겼어요!</p>
+              <p id="error-desc" class="text-[11px] text-slate-500 mb-3 max-w-[240px] leading-relaxed">잠시 후 다시 촬영 버튼을 눌러주세요.</p>
+              <div class="flex flex-wrap justify-center gap-1.5">
+                <button id="btn-error-settings" class="hidden pop-btn px-3 py-1.5 rounded-xl bg-purple-500 text-white font-cute text-xs border border-white">⚙️ 설정 열기</button>
+                <button id="btn-retry-ai" class="pop-btn px-3 py-1.5 rounded-xl bg-pink-500 text-white font-cute text-xs border border-white">🔄 다시 촬영</button>
+                <button id="btn-error-back" class="pop-btn px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 font-cute text-xs">피팅으로</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 하단 핵심 액션 버튼 행 (항상 고정 노출) -->
+          <div class="shrink-0 flex items-center gap-1.5">
+            <button id="btn-render-ai" class="pop-btn magic-cta flex-1 py-2 rounded-xl text-white font-cute text-xs sm:text-base border-2 border-white flex items-center justify-center gap-1">
+              <span>✨ 고화질 AI 화보 완성!</span>
+            </button>
+            <button id="btn-random" class="pop-btn px-2.5 py-2 rounded-xl bg-purple-100 text-purple-700 font-cute text-xs sm:text-sm border border-white" title="랜덤 코디">🎲</button>
+            <button id="btn-undo" class="pop-btn px-2.5 py-2 rounded-xl bg-white text-slate-600 font-cute text-xs sm:text-sm border border-pink-100" title="되돌리기">↩️</button>
+            <button id="btn-open-photocard" class="pop-btn px-2.5 py-2 rounded-xl bg-pink-100 text-pink-600 font-cute text-xs sm:text-sm border border-white" title="포토카드 저장">📸</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 우측(데스크탑 58%) / 하단(모바일 flex-1): 옷장 패널 (내부 독립 스크롤) -->
+      <section class="flex-1 min-h-0 md:h-full md:w-[58%] glass-card rounded-[1.5rem] flex flex-col overflow-hidden">
+        <!-- 1) 카테고리 탭 (고정) -->
+        <div id="category-tabs" class="shrink-0 flex overflow-x-auto custom-scroll gap-1 p-2 bg-gradient-to-r from-pink-50 via-purple-50 to-teal-50 border-b border-pink-100"></div>
+
+        <!-- 2) 서브 컨트롤: 서브탭 / 컬러 팔레트 (고정) -->
+        <div id="sub-controls" class="shrink-0 px-2.5 py-1.5 bg-white/90 border-b border-pink-100 hidden"></div>
+
+        <!-- 3) 아이템 그리드 (유일하게 세로 스크롤되는 영역) -->
+        <div id="items-grid" class="flex-1 min-h-0 overflow-y-auto custom-scroll p-2.5 grid grid-cols-3 sm:grid-cols-4 gap-2 content-start"></div>
+
+        <!-- 4) 하단 나만의 소원 입력 (고정) -->
+        <div class="shrink-0 px-2.5 py-1.5 bg-gradient-to-r from-pink-50 via-purple-50 to-teal-50 border-t border-pink-100 flex items-center gap-1.5">
+          <input id="custom-wish" type="text" maxlength="80" placeholder="✨ 나만의 소원 추가 (예: 손에 딸기 케이크 들기)" class="flex-1 px-2.5 py-1.5 rounded-xl bg-white border border-pink-200 text-xs focus:outline-none focus:border-pink-400" />
+          <button id="btn-reset" class="pop-btn px-2.5 py-1.5 rounded-xl bg-white text-slate-600 font-cute text-xs border border-pink-100 shrink-0">🔄 초기화</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- [뷰 3: 럭키 가챠 (내부 스크롤)] -->
+    <div id="view-gacha" class="hidden flex-1 min-h-0 overflow-y-auto custom-scroll">
+      <div class="max-w-4xl mx-auto glass-card rounded-[2rem] p-4 sm:p-7 text-center">
+        <span class="inline-block px-3.5 py-0.5 rounded-full bg-gradient-to-r from-pink-500 to-purple-500 text-white font-cute text-xs sm:text-sm mb-1.5">🎁 DREAM POP! MAGICAL GACHA</span>
+        <h2 class="font-cute text-xl sm:text-3xl text-purple-700 mb-1">스페셜 SR·SSR 마법 캡슐 뽑기!</h2>
+        <p class="text-xs text-slate-500 mb-4">유니콘 무지개 지팡이, 은하수 여왕의 마법봉 등 15종 한정 레어 아이템을 모아보세요!</p>
+
+        <div class="max-w-md mx-auto mb-4 bg-pink-50 p-2.5 rounded-2xl border border-pink-100">
+          <div class="flex justify-between text-xs font-bold text-pink-600 mb-1">
+            <span>✨ 스페셜 도감 수집률</span>
+            <span id="gacha-progress-text">0 / 15 (0%)</span>
+          </div>
+          <div class="w-full h-2.5 bg-white rounded-full overflow-hidden border border-pink-200">
+            <div id="gacha-progress-bar" class="h-full bg-gradient-to-r from-pink-400 via-purple-400 to-teal-300 transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="flex justify-center mb-4">
+          <div id="gacha-machine" class="w-40 h-48">
+            <svg viewBox="0 0 220 260" class="w-full h-full drop-shadow-lg">
+              <circle cx="110" cy="95" r="78" fill="#e6f7ff" stroke="#ff77b7" stroke-width="6" />
+              <circle cx="80" cy="115" r="18" fill="#ff8ec2" stroke="#fff" stroke-width="2" />
+              <circle cx="115" cy="122" r="18" fill="#c8a2ff" stroke="#fff" stroke-width="2" />
+              <circle cx="144" cy="110" r="18" fill="#8ef0d8" stroke="#fff" stroke-width="2" />
+              <circle cx="96" cy="88" r="18" fill="#ffe07d" stroke="#fff" stroke-width="2" />
+              <circle cx="130" cy="85" r="18" fill="#82c8ff" stroke="#fff" stroke-width="2" />
+              <path d="M58 62 Q75 35 110 35" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" opacity="0.85" />
+              <path d="M52 155 L168 155 L182 242 Q110 255 38 242 Z" fill="#ff77b7" stroke="#ffffff" stroke-width="5" />
+              <circle cx="110" cy="192" r="22" fill="#ffffff" stroke="#ff4fa3" stroke-width="4" />
+              <rect x="96" y="187" width="28" height="10" rx="5" fill="#ffe07d" />
+              <rect x="85" y="222" width="50" height="20" rx="8" fill="#5b3e5c" />
+            </svg>
+          </div>
+        </div>
+
+        <button id="btn-pull-gacha" class="pop-btn magic-cta px-7 py-3 rounded-3xl text-white font-cute text-base sm:text-lg border-4 border-white mb-5">
+          🎰 캡슐 뽑기! (⭐ 100 코인)
+        </button>
+
+        <div class="text-left">
+          <h3 class="font-cute text-sm sm:text-base text-purple-600 mb-2">🌟 스페셜 가챠 한정 아이템 (15종)</h3>
+          <div id="gacha-catalog" class="grid grid-cols-3 sm:grid-cols-5 gap-2"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- [뷰 4: 내 화보집 (내부 스크롤)] -->
+    <div id="view-lookbook" class="hidden flex-1 min-h-0 overflow-y-auto custom-scroll">
+      <div class="max-w-5xl mx-auto glass-card rounded-[2rem] p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="font-cute text-xl sm:text-2xl text-pink-500">📖 내 AI 화보집</h2>
+            <p class="text-xs text-slate-500">촬영한 고화질 AI 화보가 자동 저장돼요! 클릭해서 확대·얼굴 고정·포토카드 저장을 해보세요.</p>
+          </div>
+          <span id="lookbook-count" class="px-3 py-1 rounded-full bg-pink-100 text-pink-600 font-cute text-xs sm:text-sm">0장 저장됨</span>
+        </div>
+        <div id="lookbook-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===================== 모달: 12개 미션 목록 선택 ===================== -->
+  <div id="modal-missions" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-3">
+    <div class="bg-white rounded-[1.8rem] max-w-lg w-full max-h-[85dvh] flex flex-col shadow-2xl border-4 border-pink-200 overflow-hidden">
+      <div class="p-4 border-b border-pink-100 flex items-center justify-between bg-pink-50/70">
+        <div>
+          <h2 class="font-cute text-lg sm:text-xl text-purple-700">🏆 코디 미션 목록 (12종)</h2>
+          <p class="text-[11px] text-slate-500">합격(75점↑) 시 최초 1회 코인 보상 지급! 재도전으로 최고 점수를 갱신해 보세요.</p>
+        </div>
+        <button id="btn-close-missions" class="w-8 h-8 rounded-full bg-white text-pink-600 font-bold shadow-sm">✕</button>
+      </div>
+      <div id="mission-list-container" class="flex-1 overflow-y-auto custom-scroll p-3 grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+  <!-- ===================== 모달: 보호자 설정 (API 키 & 비밀번호 변경) ===================== -->
+  <div id="modal-settings" class="fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-[2rem] max-w-md w-full max-h-[90dvh] flex flex-col shadow-2xl border-4 border-purple-200 overflow-hidden">
+      <div class="px-5 py-3.5 bg-gradient-to-r from-pink-50 to-purple-50 border-b border-pink-100 flex items-center justify-between">
+        <h2 class="font-cute text-lg sm:text-xl text-purple-700">⚙️ 보호자 설정</h2>
+        <button id="btn-close-settings" class="w-8 h-8 rounded-full bg-white text-pink-600 font-bold shadow-sm">✕</button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto custom-scroll p-5 space-y-5 text-left">
+        <!-- 섹션 1: Gemini API 키 설정 -->
+        <div class="bg-pink-50/70 rounded-2xl p-4 border-2 border-pink-100">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="font-cute text-base text-pink-600">🔑 Gemini API 키 설정</h3>
+            <span id="api-key-badge" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-slate-200 text-slate-600">미설정</span>
+          </div>
+          <p class="text-[11px] text-slate-500 mb-2.5 leading-relaxed">
+            Google AI Studio에서 발급받은 API 키를 입력하면 외부 호스팅(Netlify 등)에서도 고화질 AI 화보가 바로 작동해요. (이 기기 브라우저에만 안전하게 저장됩니다)
+          </p>
+          <div class="flex gap-1.5 mb-2">
+            <input id="input-api-key" type="password" autocomplete="off" placeholder="AIzaSy... API 키 입력" class="flex-1 px-3 py-2 rounded-xl bg-white border-2 border-pink-200 text-xs focus:outline-none focus:border-pink-400" />
+            <button id="btn-toggle-api-vis" type="button" class="px-2.5 py-2 rounded-xl bg-white border-2 border-pink-200 text-xs font-bold text-slate-500" title="보기/숨기기">👁️</button>
+          </div>
+          <div class="flex gap-2">
+            <button id="btn-save-api-key" class="pop-btn flex-1 py-2 rounded-xl bg-gradient-to-r from-pink-500 to-purple-500 text-white font-cute text-xs sm:text-sm border border-white">💾 API 키 저장</button>
+            <button id="btn-del-api-key" class="pop-btn px-3 py-2 rounded-xl bg-white text-rose-500 font-cute text-xs sm:text-sm border border-rose-200">삭제</button>
+          </div>
+        </div>
+
+        <!-- 섹션 2: 입장 비밀번호 변경 -->
+        <div class="bg-purple-50/70 rounded-2xl p-4 border-2 border-purple-100">
+          <h3 class="font-cute text-base text-purple-700 mb-2">🔒 입장 비밀번호 변경 (4자리 숫자)</h3>
+          <div class="space-y-2">
+            <input id="pin-cur" type="password" inputmode="numeric" maxlength="4" placeholder="현재 비밀번호 (4자리)" class="w-full px-3 py-2 rounded-xl bg-white border-2 border-purple-200 text-xs focus:outline-none focus:border-purple-400" />
+            <input id="pin-new" type="password" inputmode="numeric" maxlength="4" placeholder="새 비밀번호 (숫자 4자리)" class="w-full px-3 py-2 rounded-xl bg-white border-2 border-purple-200 text-xs focus:outline-none focus:border-purple-400" />
+            <input id="pin-confirm" type="password" inputmode="numeric" maxlength="4" placeholder="새 비밀번호 확인 (숫자 4자리)" class="w-full px-3 py-2 rounded-xl bg-white border-2 border-purple-200 text-xs focus:outline-none focus:border-purple-400" />
+            <p id="pin-change-msg" class="text-[11px] font-bold text-rose-500 hidden"></p>
+            <button id="btn-save-pin" class="pop-btn w-full py-2 rounded-xl bg-purple-500 text-white font-cute text-xs sm:text-sm border border-white">🔐 비밀번호 변경 저장</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== 전체 화면 4자리 비밀번호 잠금 화면 ===================== -->
+  <div id="lock-screen" class="fixed inset-0 z-[100] bg-gradient-to-br from-pink-200 via-purple-200 to-teal-100 flex items-center justify-center p-4">
+    <div id="lock-card" class="glass-card rounded-[2.2rem] max-w-sm w-full p-6 text-center shadow-2xl">
+      <div class="w-16 h-16 mx-auto mb-2 rounded-2xl bg-gradient-to-br from-pink-500 via-purple-500 to-teal-300 flex items-center justify-center text-3xl text-white shadow-md border-2 border-white">
+        🔒
+      </div>
+      <h2 class="font-cute text-2xl text-purple-700 mb-0.5">드림 팝! 매지컬</h2>
+      <p class="text-xs text-slate-500 mb-4">비밀번호 4자리를 입력해 주세요</p>
+
+      <!-- 4자리 입력 점 표시 -->
+      <div id="pin-dots" class="flex justify-center gap-4 mb-2 text-2xl text-pink-500">
+        <span>○</span><span>○</span><span>○</span><span>○</span>
+      </div>
+      <p id="lock-error" class="text-xs font-bold text-rose-500 h-4 mb-3"></p>
+
+      <!-- 태블릿 터치 최적화 숫자 키패드 -->
+      <div class="grid grid-cols-3 gap-2.5 max-w-[260px] mx-auto mb-4">
+        <button data-num="1" class="pin-key pop-btn h-14 rounded-2xl bg-white text-purple-800 font-cute text-2xl border-2 border-pink-100">1</button>
+        <button data-num="2" class="pin-key pop-btn h-14 rounded-2xl bg-white text-purple-800 font-cute text-2xl border-2 border-pink-100">2</button>
+        <button data-num="3" class="pin-key pop-btn h-14 rounded-2xl bg-white text-purple-800 font-cute text-2xl border-2 border-pink-100">3</button>
+        <button data-num="4" class="pin-key pop-btn h-14 rounded-2xl bg-white text-purple-800 font-cute text-2xl border-2 border-pink-100">4</button>
+        <button data-num="5" class="pin-key pop-btn h-14 rounded-2xl bg-white text-purple-800 font-cute text-2xl border-2 border-pink-100">5</button>
+        <button data-num="6" class="pin-key pop-btn h-14 rounded-2xl bg-white text-purple-800 font-cute text-2xl border-2 border-pink-100">6</button>
+        <button data-num="7" class="pin-key pop-btn h-14 rounded-2xl bg-white text-purple-800 font-cute text-2xl border-2 border-pink-100">7</button>
+        <button data-num="8" class="pin-key pop-btn h-14 rounded-2xl bg-white text-purple-800 font-cute text-2xl border-2 border-pink-100">8</button>
+        <button data-num="9" class="pin-key pop-btn h-14 rounded-2xl bg-white text-purple-800 font-cute text-2xl border-2 border-pink-100">9</button>
+        <button id="pin-clear" class="pop-btn h-14 rounded-2xl bg-pink-50 text-pink-600 font-cute text-sm border-2 border-pink-100">초기화</button>
+        <button data-num="0" class="pin-key pop-btn h-14 rounded-2xl bg-white text-purple-800 font-cute text-2xl border-2 border-pink-100">0</button>
+        <button id="pin-back" class="pop-btn h-14 rounded-2xl bg-purple-50 text-purple-700 font-cute text-xl border-2 border-purple-100">⌫</button>
+      </div>
+
+      <!-- 초기 비밀번호 힌트 (변경 시 자동 숨김) -->
+      <p id="pin-default-hint" class="text-[11px] text-slate-500">
+        처음 비밀번호: <strong class="text-pink-500">0000</strong> (입장 후 ⚙️ 설정에서 변경 가능)
+      </p>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 -->
+  <div id="toast-box" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-3">
+    <div id="toast-text" class="px-4 py-2 rounded-full bg-slate-800/92 text-white font-cute text-xs sm:text-sm shadow-lg border-2 border-pink-300 whitespace-nowrap"></div>
+  </div>
+
+  <script>
+    /*************************************************************************
+     * 1. IndexedDB 영구 저장소 (AI 캐시 / 화보집 / 얼굴 레퍼런스)
+     *************************************************************************/
+    const DBStore = {
+      db: null,
+      init() {
+        return new Promise((resolve) => {
+          const req = indexedDB.open('DreamPopMagicalDB_v1', 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains('meta')) db.createObjectStore('meta');
+            if (!db.objectStoreNames.contains('cache')) db.createObjectStore('cache');
+            if (!db.objectStoreNames.contains('gallery')) db.createObjectStore('gallery', { keyPath: 'id' });
+          };
+          req.onsuccess = (e) => { this.db = e.target.result; resolve(); };
+          req.onerror = () => resolve();
+        });
+      },
+      get(store, key) {
+        return new Promise((resolve) => {
+          if (!this.db) return resolve(null);
+          const req = this.db.transaction(store, 'readonly').objectStore(store).get(key);
+          req.onsuccess = () => resolve(req.result ?? null);
+          req.onerror = () => resolve(null);
+        });
+      },
+      put(store, val, key) {
+        return new Promise((resolve) => {
+          if (!this.db) return resolve();
+          const tx = this.db.transaction(store, 'readwrite');
+          key !== undefined ? tx.objectStore(store).put(val, key) : tx.objectStore(store).put(val);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        });
+      },
+      del(store, key) {
+        return new Promise((resolve) => {
+          if (!this.db) return resolve();
+          const tx = this.db.transaction(store, 'readwrite');
+          tx.objectStore(store).delete(key);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        });
+      },
+      getAll(store) {
+        return new Promise((resolve) => {
+          if (!this.db) return resolve([]);
+          const req = this.db.transaction(store, 'readonly').objectStore(store).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => resolve([]);
+        });
+      }
+    };
+
+    /*************************************************************************
+     * 2. Web Audio API (효과음 + 파스텔 오르골 BGM)
+     *************************************************************************/
+    const AudioFX = {
+      ctx: null,
+      sfxOn: true,
+      bgmOn: false,
+      bgmTimer: null,
+      step: 0,
+      melody: [523.25, 659.25, 783.99, 659.25, 880, 783.99, 659.25, 587.33, 523.25, 587.33, 659.25, 783.99, 659.25, 523.25, 587.33, 0],
+      init() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      },
+      tone(freq, dur = 0.1, type = 'sine', vol = 0.11, delay = 0) {
+        try {
+          this.init();
+          const t = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, t);
+          g.gain.setValueAtTime(vol, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          osc.connect(g); g.connect(this.ctx.destination);
+          osc.start(t); osc.stop(t + dur + 0.02);
+        } catch (e) {}
+      },
+      playPop() {
+        if (!this.sfxOn) return;
+        this.tone(560, 0.05, 'sine', 0.1, 0);
+        this.tone(920, 0.07, 'sine', 0.1, 0.035);
+      },
+      playMagic() {
+        if (!this.sfxOn) return;
+        [659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => this.tone(f, 0.18, 'triangle', 0.1, i * 0.055));
+      },
+      playShutter() {
+        if (!this.sfxOn) return;
+        this.tone(1100, 0.04, 'square', 0.07, 0);
+        this.tone(240, 0.06, 'sawtooth', 0.07, 0.04);
+      },
+      toggleBGM() {
+        this.bgmOn = !this.bgmOn;
+        if (this.bgmOn) {
+          this.init();
+          this.step = 0;
+          this.bgmTimer = setInterval(() => {
+            const f = this.melody[this.step % this.melody.length];
+            if (f > 0) this.tone(f, 0.34, 'sine', 0.04, 0);
+            this.step++;
+          }, 340);
+        } else {
+          clearInterval(this.bgmTimer);
+        }
+        return this.bgmOn;
+      }
+    };
+
+    /*************************************************************************
+     * 3. 120종 이상 마스터 데이터 (마법봉 5종 포함, 가챠 한정 15종)
+     *************************************************************************/
+    const ART_STYLES = [
+      { id: 'webtoon', name: '하이틴 웹툰/애니풍', icon: '🌸', prompt: 'vibrant Korean webtoon and high-end anime fashion illustration, sparkling jewel-like eyes, soft cel shading, colored lineart, full-body fashion art' },
+      { id: 'shining3d', name: '3D 샤이닝 아이돌풍', icon: '✨', prompt: 'glossy 3D anime doll style like Shining Nikki, studio rim lighting, intricate silk and lace textures, dreamy pastel bloom, full-body portrait' },
+      { id: 'watercolor', name: '파스텔 수채화풍', icon: '🎨', prompt: 'dreamy pastel watercolor and gouache fashion illustration, delicate gold sparkles, storybook elegance, full-body illustration' },
+      { id: 'chibi', name: '말랑 치비 스티커풍', icon: '🎀', prompt: 'adorable glossy 2.5-head chibi anime illustration, soft colored outlines, super cute kawaii fashion sticker vibe, full-body chibi' },
+      { id: 'magical_anime', name: '마법소녀 애니메이션풍', icon: '🪄', prompt: 'classic luminous magical girl anime key visual illustration, glowing starlight aura, flowing ribbons, sparkling pastel highlights, full-body anime art' }
+    ];
+
+    const HAIR_COLORS = [
+      { id: 'choco', name: '초코 브라운', main: '#7a4e3f', hi: '#a87664', prompt: 'rich chocolate brown' },
+      { id: 'black', name: '블랙', main: '#332d3d', hi: '#625973', prompt: 'glossy jet black' },
+      { id: 'pink', name: '딸기 핑크', main: '#ff96c5', hi: '#ffd1e8', prompt: 'pastel strawberry pink' },
+      { id: 'lavender', name: '라벤더', main: '#bfa0ff', hi: '#e6d9ff', prompt: 'pastel lavender purple' },
+      { id: 'sky', name: '애쉬 블루', main: '#82bae8', hi: '#c9e5ff', prompt: 'ash sky blue' },
+      { id: 'blonde', name: '레몬 금발', main: '#ffe184', hi: '#fff6cc', prompt: 'creamy lemon blonde' },
+      { id: 'mint', name: '소다 민트', main: '#7de6cf', hi: '#c9fff2', prompt: 'pastel mint green' },
+      { id: 'milktea', name: '밀크티', main: '#dbb99c', hi: '#f7e6d5', prompt: 'soft milk tea beige' },
+      { id: 'cherry', name: '체리 레드', main: '#e85872', hi: '#ffa3b4', prompt: 'sweet cherry red' },
+      { id: 'peach', name: '피치 코랄', main: '#ffa69e', hi: '#ffd9d4', prompt: 'soft peach coral' },
+      { id: 'galaxy', name: '은하수 보라', main: '#6c5ce7', hi: '#c7bfff', prompt: 'shimmering galaxy violet' },
+      { id: 'silver', name: '실버 화이트', main: '#e4e8f2', hi: '#ffffff', prompt: 'shimmering pearl silver white' }
+    ];
+
+    const TOP_COLORS = [
+      { id: 'pink', name: '핑크', main: '#ff8ec2', sub: '#ffd6ea', prompt: 'pastel pink' },
+      { id: 'lavender', name: '라벤더', main: '#b996ff', sub: '#e8dcff', prompt: 'soft lavender' },
+      { id: 'sky', name: '스카이', main: '#82c8ff', sub: '#dcf2ff', prompt: 'sky blue' },
+      { id: 'mint', name: '민트', main: '#7de3ca', sub: '#d8faf1', prompt: 'pastel mint' },
+      { id: 'butter', name: '버터', main: '#ffe07d', sub: '#fff6d1', prompt: 'butter yellow' },
+      { id: 'peach', name: '피치', main: '#ffab91', sub: '#ffe0d6', prompt: 'sweet peach' },
+      { id: 'white', name: '화이트', main: '#ffffff', sub: '#e8ecf2', prompt: 'pure ivory white' },
+      { id: 'navy', name: '네이비', main: '#3d5085', sub: '#7a8ec4', prompt: 'classic navy blue' },
+      { id: 'wine', name: '체리 와인', main: '#b83b5e', sub: '#f08aa6', prompt: 'cherry wine red' },
+      { id: 'charcoal', name: '차콜', main: '#443e52', sub: '#766e8a', prompt: 'chic charcoal black' }
+    ];
+
+    const BOTTOM_COLORS = [
+      { id: 'pink', name: '핑크', main: '#ff8ec2', prompt: 'pastel pink' },
+      { id: 'denim', name: '연청 데님', main: '#8ec2f5', prompt: 'light wash blue denim' },
+      { id: 'lavender', name: '라벤더', main: '#c2a3ff', prompt: 'pastel lavender' },
+      { id: 'white', name: '화이트', main: '#ffffff', prompt: 'pure white' },
+      { id: 'navy', name: '네이비', main: '#3d5085', prompt: 'navy blue' },
+      { id: 'mint', name: '민트', main: '#82e6cf', prompt: 'pastel mint' },
+      { id: 'khaki', name: '카키 베이지', main: '#a8b899', prompt: 'soft khaki sage' },
+      { id: 'charcoal', name: '차콜', main: '#443e52', prompt: 'charcoal black' }
+    ];
+
+    const CATEGORIES = [
+      { id: 'style', label: '화풍&포즈', icon: '🎨' },
+      { id: 'hair', label: '헤어', icon: '💇‍♀️' },
+      { id: 'top', label: '상의', icon: '👚' },
+      { id: 'bottom', label: '하의', icon: '👖' },
+      { id: 'dress', label: '원피스/세트', icon: '👗' },
+      { id: 'shoes', label: '신발/양말', icon: '👟' },
+      { id: 'acc', label: '마법봉&소품', icon: '🪄' },
+      { id: 'bg', label: '배경', icon: '🌈' }
+    ];
+
+    const DB = {
+      expr: [
+        { id: 'smile', name: '반짝 미소', icon: '😊', prompt: 'bright sparkling sweet smile' },
+        { id: 'wink', name: '상큼 윙크', icon: '😉', prompt: 'playful sparkling wink with cute smile' },
+        { id: 'shy', name: '수줍음', icon: '😳', prompt: 'shy blushing cute gentle smile' },
+        { id: 'chic', name: '당당한 미소', icon: '😏', prompt: 'confident dazzling K-pop idol smile' },
+        { id: 'heart', name: '하트 눈', icon: '😍', prompt: 'adorable heart-shaped sparkling eyes' },
+        { id: 'tongue', name: '장난꾸러기 메롱', icon: '😛', prompt: 'cheeky playful smile with tiny tongue out' },
+        { id: 'dreamy', name: '몽환적 표정', icon: '🌙', prompt: 'dreamy soft ethereal fairy gaze' },
+        { id: 'wow', name: '깜짝 놀람', icon: '😮', prompt: 'cute surprised wide-eyed expression' }
+      ],
+      pose: [
+        { id: 'peace', name: '윙크 브이', icon: '✌️', prompt: 'making a cute peace sign near her cheek' },
+        { id: 'wand_wave', name: '마법봉 휘두르기', icon: '🪄', prompt: 'gracefully waving her magical wand casting glowing starlight' },
+        { id: 'idol_heart', name: '아이돌 하트', icon: '💖', prompt: 'making a lovely heart gesture with her hands' },
+        { id: 'runway', name: '모델 런웨이', icon: '💃', prompt: 'confident runway fashion model pose' },
+        { id: 'flower_cup', name: '꽃받침', icon: '🌸', prompt: 'cute flower-cup pose resting her chin on her hands' },
+        { id: 'star_jump', name: '별빛 점프', icon: '⭐', prompt: 'joyful airy light jump pose with flowing ribbons' },
+        { id: 'cheek_heart', name: '볼하트', icon: '🫶', prompt: 'trendy Korean cheek heart pose' },
+        { id: 'ending', name: '엔딩요정', icon: '🌟', prompt: 'charismatic K-pop idol ending fairy pose looking at camera' }
+      ],
+      hair: [
+        { id: 'long', name: '긴 생머리', icon: '👩', prompt: 'silky long straight hair with airy bangs', tags: ['school', 'spring'] },
+        { id: 'twintail', name: '트윈테일', icon: '👧', prompt: 'high twin tails tied with satin ribbons', tags: ['idol', 'magic', 'cafe'] },
+        { id: 'ponytail', name: '하이 포니테일', icon: '💫', prompt: 'bouncy high ponytail', tags: ['dance', 'summer', 'school'] },
+        { id: 'c_bob', name: '중단발 C컬', icon: '👱‍♀️', prompt: 'cute shoulder-length C-curl bob haircut', tags: ['school', 'cafe'] },
+        { id: 'braid', name: '양갈래 땋은머리', icon: '🌾', prompt: 'neat double braided pigtails with flower clips', tags: ['spring', 'picnic'] },
+        { id: 'hime', name: '히메컷', icon: '🖤', prompt: 'trendy straight hime cut with cheek-length side locks', tags: ['idol', 'dance'] },
+        { id: 'bun', name: '만두머리 당고', icon: '🍡', prompt: 'cute double space buns hairstyle', tags: ['pajama', 'amusement', 'dance'] },
+        { id: 'wave', name: '웨이브 롱', icon: '✨', prompt: 'long flowing wavy hair', tags: ['idol', 'spring', 'princess'] },
+        { id: 'short_bob', name: '숏단발', icon: '⚡', prompt: 'fresh short bob haircut with wispy bangs', tags: ['school', 'summer'] },
+        { id: 'side_pony', name: '사이드 포니테일', icon: '🎀', prompt: 'sweet side ponytail with ribbon bow', tags: ['cafe', 'spring'] },
+        { id: 'halfup', name: '반묶음 리본', icon: '🩰', prompt: 'half-up wavy hair with big satin ribbon', tags: ['ballet', 'cafe', 'princess'] },
+        { id: 'jelly_perm', name: '젤리펌', icon: '🌻', prompt: 'bouncy fluffy jelly perm curls', tags: ['picnic', 'amusement', 'summer'] },
+        { id: 'roll_twin', name: '롤빵 트윈', icon: '🥐', prompt: 'elegant twin drill ringlets hairstyle', tags: ['magic', 'princess', 'cafe'] },
+        { id: 'idol_braid', name: '아이돌 브레이드', icon: '🎤', prompt: 'trendy K-pop idol hair with tiny accent braids and beads', tags: ['idol', 'dance'] },
+        { id: 'bob_wave', name: '보브 웨이브', icon: '🌷', prompt: 'soft wavy bob haircut', tags: ['spring', 'cafe'] },
+        // 가챠 3종
+        { id: 'g_fairy_wave', name: '요정 롱웨이브', icon: '🧚‍♀️', rarity: 'SR', gacha: true, prompt: 'ethereal extra-long sparkling fairy waves with floating strands', tags: ['magic', 'spring', 'fairy'] },
+        { id: 'g_star_twin', name: '별빛 트윈롤', icon: '🌟', rarity: 'SR', gacha: true, prompt: 'luminous starlight twin ringlet tails with crystal clips', tags: ['magic', 'idol'] },
+        { id: 'g_galaxy_hair', name: '은하수 여왕 롱컬', icon: '🌌', rarity: 'SSR', gacha: true, prompt: 'majestic floor-length galaxy gradient curls sparkling with stardust', tags: ['galaxy', 'magic', 'princess'] }
+      ],
+      top: [
+        { id: 'blouse', name: '리본 블라우스', icon: '🎀', prompt: 'romantic lace blouse with satin ribbon bow', tags: ['school', 'cafe', 'spring'] },
+        { id: 'hoodie', name: '크롭 후드', icon: '🧥', prompt: 'trendy pastel cropped hoodie', tags: ['dance', 'amusement'] },
+        { id: 'cardigan', name: '니트 가디건', icon: '🧶', prompt: 'cozy knit cardigan over white inner tee', tags: ['school', 'spring', 'cafe'] },
+        { id: 'sailor', name: '세일러 탑', icon: '⛵', prompt: 'classic sailor collar blouse with bow', tags: ['school', 'summer'] },
+        { id: 'offshoulder', name: '오프숄더 프릴', icon: '🌸', prompt: 'sweet off-shoulder frill knit top', tags: ['spring', 'cafe', 'summer'] },
+        { id: 'heart_sweater', name: '하트 스웨터', icon: '💖', prompt: 'soft knit sweater with big heart pattern', tags: ['cafe', 'pajama', 'picnic'] },
+        { id: 'stripe', name: '스트라이프 티', icon: '⚓', prompt: 'fresh striped long-sleeve tee', tags: ['summer', 'picnic', 'school'] },
+        { id: 'bolero', name: '볼레로 세트', icon: '🩰', prompt: 'balletcore knit bolero shrug over ribbon camisole', tags: ['ballet', 'spring'] },
+        { id: 'denim_jkt', name: '데님 자켓', icon: '🩵', prompt: 'cropped light-blue denim jacket over graphic tee', tags: ['picnic', 'amusement', 'dance'] },
+        { id: 'tweed', name: '트위드 크롭 자켓', icon: '💎', prompt: 'chic pastel tweed cropped jacket with pearl buttons', tags: ['idol', 'cafe', 'princess'] },
+        { id: 'ballet_wrap', name: '발레코어 랩탑', icon: '🦢', prompt: 'graceful balletcore wrap top with tied ribbons', tags: ['ballet', 'spring'] },
+        { id: 'y2k_star', name: 'Y2K 별 티셔츠', icon: '⭐', prompt: 'trendy Y2K cropped tee with glittering star graphic', tags: ['dance', 'amusement', 'idol'] },
+        { id: 'puff_blouse', name: '퍼프소매 블라우스', icon: '☁️', prompt: 'sweet puff-sleeve cotton blouse with lace trim', tags: ['spring', 'picnic', 'cafe'] },
+        { id: 'cat_hoodie', name: '고양이 귀 후드', icon: '🐱', prompt: 'adorable oversized hoodie with cat ears on hood', tags: ['pajama', 'amusement', 'dance'] },
+        // 가챠 2종
+        { id: 'g_spangle_top', name: '아이돌 스팽글 탑', icon: '🎤', rarity: 'SR', gacha: true, prompt: 'glamorous K-pop stage sequined crop jacket top with chains', tags: ['idol', 'dance'] },
+        { id: 'g_star_jkt', name: '별빛 마법 자켓', icon: '🌠', rarity: 'SR', gacha: true, prompt: 'shimmering starlight magical girl cropped capelet jacket', tags: ['magic', 'galaxy'] }
+      ],
+      bottom: [
+        { id: 'plaid_skirt', name: '체크 플리츠 스커트', icon: '👗', prompt: 'high-teen plaid pleated skirt', tags: ['school', 'idol', 'spring'] },
+        { id: 'denim_mini', name: '데님 미니스커트', icon: '🩵', prompt: 'trendy light-wash denim mini skirt', tags: ['picnic', 'amusement', 'summer'] },
+        { id: 'cancan', name: '프릴 캉캉 스커트', icon: '🌸', prompt: 'fluffy tiered lace cancan ruffle skirt', tags: ['cafe', 'spring', 'ballet'] },
+        { id: 'cargo', name: '와이드 카고 팬츠', icon: '👖', prompt: 'Y2K wide-leg cargo pants with side pockets', tags: ['dance', 'amusement'] },
+        { id: 'ribbon_shorts', name: '리본 숏팬츠', icon: '🎀', prompt: 'cute pastel shorts with side ribbon bows', tags: ['summer', 'picnic'] },
+        { id: 'tutu', name: '발레 튜튜 스커트', icon: '🩰', prompt: 'dreamy pastel tulle ballet tutu skirt', tags: ['ballet', 'magic', 'idol'] },
+        { id: 'overall_skirt', name: '데님 멜빵 스커트', icon: '🍓', prompt: 'cute denim suspender pinafore skirt', tags: ['picnic', 'cafe', 'school'] },
+        { id: 'tennis', name: '테니스 스커트', icon: '🎾', prompt: 'crisp pleated tennis mini skirt with white stripe', tags: ['school', 'idol', 'summer'] },
+        { id: 'tulle_skirt', name: '샤 스커트', icon: '☁️', prompt: 'airy sheer pastel layered tulle midi skirt', tags: ['spring', 'princess', 'fairy'] },
+        { id: 'lace_long', name: '레이스 롱스커트', icon: '🤍', prompt: 'romantic tiered white lace long skirt', tags: ['spring', 'cafe', 'fairy'] },
+        { id: 'heart_skirt', name: '하트 버클 스커트', icon: '💖', prompt: 'cute mini skirt with heart buckle belt', tags: ['idol', 'dance', 'cafe'] },
+        { id: 'jogger', name: '파스텔 조거팬츠', icon: '🏃‍♀️', prompt: 'sporty pastel jogger pants with side stripes', tags: ['dance', 'pajama'] },
+        { id: 'aline_btn', name: 'A라인 버튼 스커트', icon: '🌼', prompt: 'neat A-line skirt with front pearl buttons', tags: ['school', 'spring'] },
+        { id: 'shorts_warmer', name: '반바지+레그워머', icon: '🧦', prompt: 'cute Y2K shorts paired with fluffy knit leg warmers', tags: ['dance', 'idol', 'amusement'] }
+      ],
+      dress: [
+        { id: 'none', name: '안 입기 (상/하의)', icon: '🚫', prompt: '', tags: [] },
+        { id: 'magical_frill', name: '마법소녀 프릴 원피스', icon: '🪄', prompt: 'luminous magical girl frilly transformation dress with glowing heart brooch and ribbons', tags: ['magic', 'idol'] },
+        { id: 'idol_stage', name: '아이돌 무대 의상', icon: '🎤', prompt: 'sparkling K-pop girl group stage performance costume with sequins and pleated skirt', tags: ['idol', 'dance'] },
+        { id: 'strawberry_lolita', name: '딸기 롤리타 드레스', icon: '🍓', prompt: 'sweet strawberry cream pastel lolita dress with lace apron and bows', tags: ['cafe', 'spring'] },
+        { id: 'sailor_set', name: '교복 세일러 세트', icon: '🏫', prompt: 'classic Korean high-teen sailor school uniform set with ribbon bow', tags: ['school'] },
+        { id: 'sakura_op', name: '벚꽃 원피스', icon: '🌸', prompt: 'dreamy pastel pink cherry blossom chiffon dress with petal hem', tags: ['spring', 'picnic'] },
+        { id: 'ballerina', name: '발레리나 드레스', icon: '🩰', prompt: 'ethereal pastel ribbon ballerina tutu dress', tags: ['ballet', 'princess'] },
+        { id: 'pajama_set', name: '파스텔 잠옷 세트', icon: '🐰', prompt: 'adorable fluffy pastel bunny pajama set', tags: ['pajama'] },
+        { id: 'forest_fairy', name: '숲속 요정 드레스', icon: '🌿', prompt: 'whimsical mint-green woodland fairy petal dress', tags: ['fairy', 'spring', 'magic'] },
+        { id: 'winter_cape', name: '윈터 망토 원피스', icon: '❄️', prompt: 'cozy pastel winter fur-trimmed capelet dress', tags: ['princess', 'cafe'] },
+        { id: 'alice_apron', name: '앨리스 에이프런 드레스', icon: '♠️', prompt: 'sky-blue storybook Alice dress with crisp white ruffled apron', tags: ['cafe', 'magic', 'amusement'] },
+        { id: 'cheer_set', name: '스포티 치어리더', icon: '📣', prompt: 'energetic pastel K-pop cheerleader outfit with pleated skirt', tags: ['idol', 'dance', 'amusement'] },
+        // 가챠 4종
+        { id: 'g_mermaid', name: '별빛 인어 드레스', icon: '🧜‍♀️', rarity: 'SSR', gacha: true, prompt: 'breathtaking iridescent starlight mermaid princess gown with pearls and shimmering scales', tags: ['ocean', 'magic', 'princess'] },
+        { id: 'g_angel_dress', name: '천사 날개 드레스', icon: '👼', rarity: 'SSR', gacha: true, prompt: 'heavenly pure white and gold feathered angel silk gown with glowing aura', tags: ['princess', 'magic', 'galaxy'] },
+        { id: 'g_galaxy_dress', name: '은하수 여왕 드레스', icon: '🌌', rarity: 'SSR', gacha: true, prompt: 'legendary starry night galaxy queen ballgown with glowing constellations and translucent cape', tags: ['galaxy', 'princess', 'magic'] },
+        { id: 'g_royal_dress', name: '로열 프린세스 드레스', icon: '👑', rarity: 'SR', gacha: true, prompt: 'opulent pastel lavender royal princess gown with gold embroidery and puffed sleeves', tags: ['princess', 'ballet'] }
+      ],
+      shoes: [
+        { id: 'maryjane', name: '메리제인+니삭스', icon: '🥿', prompt: 'ribbon Mary Jane shoes with white knee-high lace socks', tags: ['school', 'cafe', 'spring'] },
+        { id: 'sneakers', name: '통굽 스니커즈', icon: '👟', prompt: 'cute pastel chunky platform sneakers', tags: ['dance', 'amusement', 'picnic'] },
+        { id: 'longboots', name: '리본 롱부츠', icon: '👢', prompt: 'sleek white idol knee-high boots with ribbon laces', tags: ['idol', 'dance'] },
+        { id: 'toeshoes', name: '발레 토슈즈', icon: '🩰', prompt: 'pastel pink satin ballet pointe shoes with ankle ribbons', tags: ['ballet', 'spring'] },
+        { id: 'loafer_loose', name: '로퍼+루즈삭스', icon: '🧦', prompt: 'school loafers paired with trendy Y2K white loose socks', tags: ['school', 'dance'] },
+        { id: 'fur_boots', name: '포근 털부츠', icon: '🧸', prompt: 'cozy pastel winter fur boots', tags: ['pajama', 'cafe'] },
+        { id: 'bear_slipper', name: '곰돌이 슬리퍼', icon: '🐻', prompt: 'adorable plush teddy bear indoor slippers', tags: ['pajama'] },
+        { id: 'hightop', name: '하이탑 운동화', icon: '⚡', prompt: 'sporty pastel high-top sneakers', tags: ['dance', 'amusement', 'picnic'] },
+        { id: 'sandal', name: '리본 여름 샌들', icon: '🩴', prompt: 'cute pastel ribbon summer sandals', tags: ['summer', 'ocean'] },
+        { id: 'walker', name: '통굽 워커', icon: '🥾', prompt: 'chunky platform combat boots', tags: ['dance', 'idol'] },
+        // 가챠 2종
+        { id: 'g_glass_shoe', name: '크리스탈 유리구두', icon: '💎', rarity: 'SSR', gacha: true, prompt: 'sparkling transparent crystal glass slippers with glowing diamond bows', tags: ['princess', 'magic', 'galaxy'] },
+        { id: 'g_star_boots', name: '별빛 부츠', icon: '🌟', rarity: 'SR', gacha: true, prompt: 'luminous lavender starlight magical girl boots with gold wings', tags: ['magic', 'idol', 'galaxy'] }
+      ],
+      acc: [
+        // === 마법봉 5종 (손 슬롯 자동 배치) ===
+        { id: 'wand_star_heart', name: '별빛 하트 마법봉', icon: '🪄', type: 'wand', prompt: 'holding a sparkling Starlight Heart Magic Wand with a pink heart crystal and golden angel wings', tags: ['magic', 'idol', 'princess'] },
+        { id: 'wand_moon', name: '달빛 크리스탈 요술봉', icon: '🌙', type: 'wand', prompt: 'holding a glowing Moonlight Crystal Wand topped with a golden crescent moon and lavender satin ribbon', tags: ['magic', 'galaxy', 'princess'] },
+        { id: 'wand_sakura', name: '벚꽃 리본 마법봉', icon: '🌸', type: 'wand', prompt: 'holding a delicate Cherry Blossom Ribbon Magic Wand adorned with pink sakura petals and flowing ribbons', tags: ['magic', 'spring', 'fairy'] },
+        { id: 'g_wand_unicorn', name: '유니콘 무지개 지팡이', icon: '🦄', type: 'wand', rarity: 'SR', gacha: true, prompt: 'holding a dreamy Unicorn Rainbow Magic Staff with pastel rainbow spiral and glowing unicorn horn crest', tags: ['magic', 'amusement', 'fairy'] },
+        { id: 'g_wand_galaxy', name: '은하수 여왕의 마법봉', icon: '🌌', type: 'wand', rarity: 'SSR', gacha: true, prompt: 'holding the legendary Galaxy Queen Scepter with a floating glowing star planet and cosmic crystal rings', tags: ['galaxy', 'magic', 'princess'] },
+        // === 머리장식 6종 ===
+        { id: 'catears', name: '고양이귀 머리띠', icon: '🐱', type: 'head', prompt: 'cute fluffy cat-ear headband with tiny bells', tags: ['cafe', 'pajama', 'idol'] },
+        { id: 'bunnyears', name: '토끼귀 머리띠', icon: '🐰', type: 'head', prompt: 'fluffy pastel bunny ear headband', tags: ['pajama', 'amusement', 'cafe'] },
+        { id: 'bigribbon', name: '왕리본 핀', icon: '🎀', type: 'head', prompt: 'oversized pastel satin ribbon hair bow', tags: ['ballet', 'spring', 'cafe'] },
+        { id: 'beret', name: '파스텔 베레모', icon: '🎨', type: 'head', prompt: 'stylish pastel wool beret hat', tags: ['spring', 'cafe', 'school'] },
+        { id: 'headphone', name: 'Y2K 헤드폰', icon: '🎧', type: 'head', prompt: 'trendy pastel Y2K over-ear headphones', tags: ['dance', 'idol', 'amusement'] },
+        { id: 'g_tiara', name: '다이아 티아라', icon: '👑', type: 'head', rarity: 'SR', gacha: true, prompt: 'sparkling royal diamond princess tiara crown', tags: ['princess', 'galaxy', 'idol'] },
+        // === 등 장식 4종 ===
+        { id: 'angel_wings', name: '천사 날개', icon: '👼', type: 'back', prompt: 'soft glowing white feathered angel wings', tags: ['magic', 'princess', 'galaxy'] },
+        { id: 'fairy_wings', name: '요정 날개', icon: '🦋', type: 'back', prompt: 'translucent iridescent butterfly fairy wings', tags: ['fairy', 'spring', 'magic'] },
+        { id: 'devil_wings', name: '악마 날개', icon: '🦇', type: 'back', prompt: 'cute little dark-purple gothic devil wings', tags: ['dance', 'idol'] },
+        { id: 'heart_bag', name: '하트 백팩', icon: '👜', type: 'back', prompt: 'adorable pastel pink heart-shaped backpack', tags: ['school', 'picnic', 'amusement'] },
+        // === 펫 5종 ===
+        { id: 'pet_dog', name: '말티즈 강아지', icon: '🐶', type: 'pet', prompt: 'an adorable fluffy white Maltese puppy sitting happily beside her', tags: ['picnic', 'spring'] },
+        { id: 'pet_cat', name: '치즈 고양이', icon: '🐈', type: 'pet', prompt: 'a cute fluffy ginger kitten sitting happily beside her', tags: ['cafe', 'pajama'] },
+        { id: 'pet_bunny', name: '구름 토끼', icon: '🐇', type: 'pet', prompt: 'a tiny fluffy cloud-white bunny hopping beside her', tags: ['pajama', 'spring', 'fairy'] },
+        { id: 'g_pet_unicorn', name: '아기 유니콘', icon: '🦄', type: 'pet', rarity: 'SR', gacha: true, prompt: 'a tiny magical pastel baby unicorn floating happily beside her', tags: ['magic', 'princess', 'galaxy'] },
+        { id: 'g_pet_fairy', name: '미니 요정', icon: '🧚', type: 'pet', rarity: 'SSR', gacha: true, prompt: 'a glowing miniature starlight fairy companion fluttering beside her shoulder', tags: ['fairy', 'magic', 'galaxy'] }
+      ],
+      bg: [
+        { id: 'cloud_sky', name: '파스텔 구름 하늘', icon: '☁️', prompt: 'ethereal pastel sky above fluffy cotton-candy clouds with rainbow glow', tags: ['ballet', 'magic'] },
+        { id: 'stage', name: '아이돌 콘서트 무대', icon: '🎤', prompt: 'dazzling K-pop concert stage with colorful spotlights, confetti, and lightsticks', tags: ['idol', 'dance'] },
+        { id: 'sakura', name: '벚꽃 학교 교정', icon: '🌸', prompt: 'sunny Korean school courtyard in spring with blooming cherry blossoms and petals', tags: ['school', 'spring'] },
+        { id: 'magic_castle', name: '마법소녀 별빛 성', icon: '🏰', prompt: 'dreamy starry night sky with a glowing pastel magical girl castle and crescent moon', tags: ['magic', 'princess'] },
+        { id: 'cafe', name: '딸기 디저트 카페', icon: '🍰', prompt: 'cozy aesthetic pastel pink strawberry dessert cafe interior', tags: ['cafe'] },
+        { id: 'coral_palace', name: '바닷속 산호궁전', icon: '🐚', prompt: 'luminous underwater mermaid coral palace with bubbles and shimmering turquoise rays', tags: ['ocean', 'summer'] },
+        { id: 'dressroom', name: '핑크 드레스룸', icon: '🪞', prompt: 'glamorous pastel pink walk-in closet dressroom with fairy lights and vanity mirror', tags: ['pajama', 'ballet'] },
+        { id: 'galaxy', name: '밤하늘 은하수', icon: '🌌', prompt: 'breathtaking cosmic Milky Way night sky filled with glowing constellations and stardust', tags: ['galaxy', 'magic'] },
+        { id: 'amusement', name: '놀이공원 관람차', icon: '🎡', prompt: 'sparkling pastel amusement park at twilight with glowing Ferris wheel', tags: ['amusement'] },
+        { id: 'flower_picnic', name: '꽃밭 피크닉', icon: '🌼', prompt: 'sunny meadow blooming with pastel flowers and picnic blanket under blue sky', tags: ['picnic', 'spring', 'fairy'] },
+        { id: 'y2k_room', name: 'Y2K 네온 룸', icon: '👾', prompt: 'trendy pastel Y2K teen bedroom with neon heart sign and plushies', tags: ['dance', 'pajama'] },
+        { id: 'studio', name: '파스텔 스튜디오', icon: '📸', prompt: 'clean aesthetic pastel pink and lavender fashion photo studio with soft rim light', tags: ['idol', 'ballet'] }
+      ]
+    };
+
+    // 가챠 전용 15종 추출
+    const GACHA_POOL = [];
+    ['hair', 'top', 'dress', 'shoes', 'acc'].forEach(cat => {
+      DB[cat].forEach(it => { if (it.gacha) GACHA_POOL.push({ cat, ...it }); });
+    });
+
+    // 12개 코디 미션 (각 미션별 1회 보상 수령 엄격 관리)
+    const MISSIONS = [
+      { id: 'm_school', title: '등교 하이틴 룩', desc: '벚꽃 학교 교정에 어울리는 상큼한 교복 & 스쿨룩을 완성해 봐!', tag: 'school', reward: 160 },
+      { id: 'm_magic', title: '마법소녀 변신!', desc: '마법봉을 손에 쥐고 별빛 성을 지키는 마법소녀로 변신!', tag: 'magic', reward: 180 },
+      { id: 'm_idol', title: 'K-POP 아이돌 데뷔', desc: '화려한 무대 의상과 콘서트 배경으로 음악방송 데뷔 무대를 빛내줘!', tag: 'idol', reward: 180 },
+      { id: 'm_cafe', title: '딸기 카페 데이트', desc: '디저트 카페에서 인생샷을 남길 달콤 러블리 코디를 완성해 봐!', tag: 'cafe', reward: 160 },
+      { id: 'm_spring', title: '벚꽃 피크닉', desc: '꽃밭 피크닉에 딱 어울리는 화사하고 사랑스러운 봄 코디!', tag: 'spring', reward: 160 },
+      { id: 'm_pajama', title: '포근한 파자마 파티', desc: '귀여운 잠옷, 슬리퍼, 펫과 함께하는 즐거운 방구석 파티!', tag: 'pajama', reward: 150 },
+      { id: 'm_galaxy', title: '은하수 공주님', desc: '밤하늘 은하수 아래 빛나는 우아한 별빛 공주님 코디!', tag: 'galaxy', reward: 200 },
+      { id: 'm_dance', title: '힙한 스트릿 댄스부', desc: '크롭 후드, 카고 팬츠, 헤드폰으로 쿨한 댄스부 센터 코디!', tag: 'dance', reward: 170 },
+      { id: 'm_ballet', title: '발레코어 화보 촬영', desc: '리본과 튜튜, 토슈즈로 우아하고 몽환적인 발레코어 룩!', tag: 'ballet', reward: 170 },
+      { id: 'm_amusement', title: '놀이공원 관람차 데이트', desc: '반짝이는 관람차 앞에서 신나게 놀 수 있는 귀엽고 편한 코디!', tag: 'amusement', reward: 160 },
+      { id: 'm_fairy', title: '숲속의 작은 요정', desc: '요정 날개와 꽃밭 배경으로 신비로운 숲속 요정으로 변신!', tag: 'fairy', reward: 180 },
+      { id: 'm_ocean', title: '바닷속 산호궁전', desc: '시원한 바다와 산호궁전에 어울리는 반짝이는 바캉스·인어 코디!', tag: 'ocean', reward: 190 }
+    ];
+
+    /*************************************************************************
+     * 4. 게임 상태 & 영구 저장 (localStorage: 미션 중복 수령 방지)
+     *************************************************************************/
+    const defaultConfig = {
+      style: 'magical_anime',
+      expr: 'smile',
+      pose: 'wand_wave',
+      hair: 'wave',
+      hairColor: 'pink',
+      top: 'blouse',
+      topColor: 'pink',
+      bottom: 'plaid_skirt',
+      bottomColor: 'pink',
+      dress: 'none',
+      shoes: 'maryjane',
+      acc: ['wand_star_heart', 'bigribbon'],
+      bg: 'magic_castle',
+      wish: ''
+    };
+
+    const state = {
+      mode: 'studio',
+      stageView: 'fitting',
+      activeTab: 'acc',
+      styleSubTab: 'style',
+      config: JSON.parse(JSON.stringify(defaultConfig)),
+      history: [],
+      coins: 500,
+      exp: 10,
+      level: 1,
+      unlocked: [],
+      missionIdx: 0,
+      missionRecords: {}, // { [missionId]: { claimed: bool, photoBonusClaimed: bool, bestScore: num } }
+      currentAiUrl: null,
+      faceRef: null,
+      isGenerating: false,
+      isBlinking: false,
+      photocardStyle: 'idol',
+      photocardSrc: null,
+      zoomItem: null
+    };
+
+    const isUnlocked = (item) => !item.gacha || state.unlocked.includes(item.id);
+
+    function loadLocalState() {
+      try {
+        const p = JSON.parse(localStorage.getItem('dreampop_magical_player_v1'));
+        if (p) {
+          state.coins = p.coins ?? 500;
+          state.exp = p.exp ?? 10;
+          state.level = p.level ?? 1;
+          state.unlocked = Array.isArray(p.unlocked) ? p.unlocked : [];
+        }
+        const m = JSON.parse(localStorage.getItem('dreampop_magical_missions_v1'));
+        if (m && typeof m === 'object') state.missionRecords = m;
+      } catch (e) {}
+    }
+
+    function saveLocalState() {
+      try {
+        localStorage.setItem('dreampop_magical_player_v1', JSON.stringify({
+          coins: state.coins, exp: state.exp, level: state.level, unlocked: state.unlocked
+        }));
+        localStorage.setItem('dreampop_magical_missions_v1', JSON.stringify(state.missionRecords));
+      } catch (e) {}
+    }
+
+    function getMissionRec(mId) {
+      if (!state.missionRecords[mId]) {
+        state.missionRecords[mId] = { claimed: false, photoBonusClaimed: false, bestScore: 0 };
+      }
+      return state.missionRecords[mId];
+    }
+
+    function addReward(coins, expGain) {
+      state.coins += coins;
+      state.exp += expGain;
+      while (state.exp >= 100) {
+        state.exp -= 100;
+        state.level++;
+        showToast(`🎉 레벨 업! Lv.${state.level} 달성!`);
+      }
+      saveLocalState();
+      updateHUD();
+    }
+
+    function updateHUD() {
+      document.getElementById('hud-coins').textContent = state.coins;
+      document.getElementById('hud-level').textContent = `Lv.${state.level}`;
+      const ranks = ['새내기 마법 스타일리스트', '러블리 코디네이터', '하이틴 패셔니스타', '아이돌 디자이너', '은하수 스타일 여왕'];
+      document.getElementById('hud-rank').textContent = ranks[Math.min(ranks.length - 1, Math.floor((state.level - 1) / 2))];
+      document.getElementById('hud-exp-bar').style.width = `${state.exp}%`;
+    }
+
+    function pushHistory() {
+      state.history.push(JSON.stringify(state.config));
+      if (state.history.length > 25) state.history.shift();
+    }
+
+    /*************************************************************************
+     * 5. 2등신 SD 치비 SVG 렌더러 (마법봉 5종 고퀄리티 SVG + 120종 반영)
+     *************************************************************************/
+    const INK = '#5b3e5c';
+
+    function renderWandSVG(wandId) {
+      if (!wandId) return '';
+      // 캐릭터 오른손(x≈242, y≈336)에 자연스럽게 쥔 대각선 마법봉
+      const sparkles = `
+        <text x="278" y="218" font-size="16" class="wand-sparkle">✦</text>
+        <text x="318" y="256" font-size="13" class="wand-sparkle" style="animation-delay:0.4s">✨</text>
+        <text x="262" y="268" font-size="12" class="wand-sparkle" style="animation-delay:0.8s">⭐</text>
+      `;
+
+      if (wandId === 'wand_star_heart') {
+        return `<g filter="url(#softShadow)">
+          <line x1="234" y1="348" x2="294" y2="246" stroke="#ffd97d" stroke-width="8" stroke-linecap="round"/>
+          <line x1="234" y1="348" x2="294" y2="246" stroke="${INK}" stroke-width="2.2" stroke-linecap="round" opacity="0.35"/>
+          <!-- 금빛 날개 -->
+          <path d="M294 246 C268 228 256 244 274 260 Z" fill="#fff5cc" stroke="#e0a838" stroke-width="2.2"/>
+          <path d="M294 246 C322 232 332 252 312 264 Z" fill="#fff5cc" stroke="#e0a838" stroke-width="2.2"/>
+          <!-- 핑크 하트 보석 -->
+          <path d="M294 262 C276 248 274 230 286 226 C292 224 296 230 294 234 C298 228 306 226 310 232 C318 242 308 254 294 262 Z" fill="#ff5ca8" stroke="${INK}" stroke-width="2.4"/>
+          <circle cx="288" cy="238" r="3.5" fill="#ffffff" opacity="0.85"/>
+          ${sparkles}
+        </g>`;
+      }
+      if (wandId === 'wand_moon') {
+        return `<g filter="url(#softShadow)">
+          <line x1="234" y1="348" x2="294" y2="246" stroke="#c8a2ff" stroke-width="8" stroke-linecap="round"/>
+          <!-- 라벤더 리본 -->
+          <path d="M280 272 L262 266 L268 282 Z" fill="#b78cff" stroke="${INK}" stroke-width="2"/>
+          <path d="M280 272 L298 282 L288 294 Z" fill="#b78cff" stroke="${INK}" stroke-width="2"/>
+          <!-- 초승달 + 크리스탈 -->
+          <circle cx="298" cy="240" r="22" fill="#ffe07d" stroke="#d49b2a" stroke-width="2.4"/>
+          <circle cx="306" cy="234" r="17" fill="#f3e8ff" opacity="0.95"/>
+          <polygon points="300,232 306,242 300,252 294,242" fill="#9be7ff" stroke="#5aa9e6" stroke-width="1.8"/>
+          ${sparkles}
+        </g>`;
+      }
+      if (wandId === 'wand_sakura') {
+        return `<g filter="url(#softShadow)">
+          <line x1="234" y1="348" x2="294" y2="246" stroke="#ffb3d9" stroke-width="8" stroke-linecap="round"/>
+          <!-- 핑크 리본 -->
+          <path d="M278 274 Q260 288 266 306" fill="none" stroke="#ff77b7" stroke-width="4" stroke-linecap="round"/>
+          <path d="M278 274 Q296 292 288 308" fill="none" stroke="#ff77b7" stroke-width="4" stroke-linecap="round"/>
+          <!-- 벚꽃 장식 -->
+          <g transform="translate(296, 242)">
+            ${[0,72,144,216,288].map(a=>`<ellipse cx="0" cy="-12" rx="8" ry="12" fill="#ffc2e2" stroke="#d96b9e" stroke-width="2" transform="rotate(${a})"/>`).join('')}
+            <circle cx="0" cy="0" r="6" fill="#ffe07d"/>
+          </g>
+          ${sparkles}
+        </g>`;
+      }
+      if (wandId === 'g_wand_unicorn') {
+        return `<g filter="url(#softShadow)">
+          <line x1="234" y1="348" x2="294" y2="246" stroke="#8ef0d8" stroke-width="9" stroke-linecap="round"/>
+          <line x1="234" y1="348" x2="294" y2="246" stroke="#ff9ec7" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round"/>
+          <!-- 무지개 아치 + 유니콘 뿔 -->
+          <path d="M272 252 A24 24 0 0 1 320 252" fill="none" stroke="#ff8ec2" stroke-width="5"/>
+          <path d="M277 252 A19 19 0 0 1 315 252" fill="none" stroke="#ffe07d" stroke-width="5"/>
+          <path d="M282 252 A14 14 0 0 1 310 252" fill="none" stroke="#82e6ff" stroke-width="5"/>
+          <polygon points="296,204 288,242 304,242" fill="#fff3b0" stroke="#e0a838" stroke-width="2"/>
+          ${sparkles}
+        </g>`;
+      }
+      if (wandId === 'g_wand_galaxy') {
+        return `<g filter="url(#softShadow)">
+          <line x1="234" y1="348" x2="294" y2="246" stroke="#6c5ce7" stroke-width="8" stroke-linecap="round"/>
+          <!-- 은하수 링 + 행성 크리스탈 -->
+          <ellipse cx="298" cy="240" rx="28" ry="10" fill="none" stroke="#ffe07d" stroke-width="3.5" transform="rotate(-24 298 240)"/>
+          <circle cx="298" cy="240" r="16" fill="#4f3399" stroke="#9be7ff" stroke-width="2.5"/>
+          <text x="290" y="246" font-size="16" fill="#ffe07d">★</text>
+          ${sparkles}
+        </g>`;
+      }
+      return '';
+    }
+
+    function renderChibi(withPop = false) {
+      const c = state.config;
+      const hc = HAIR_COLORS.find(x => x.id === c.hairColor) || HAIR_COLORS[0];
+      const tc = TOP_COLORS.find(x => x.id === c.topColor) || TOP_COLORS[0];
+      const bc = BOTTOM_COLORS.find(x => x.id === c.bottomColor) || BOTTOM_COLORS[0];
+
+      // 1) 배경 (12종)
+      const bgMap = {
+        cloud_sky: `<rect width="360" height="480" fill="#dff4ff"/><circle cx="80" cy="400" r="65" fill="#fff"/><circle cx="180" cy="410" r="80" fill="#fff"/><circle cx="290" cy="400" r="70" fill="#fff"/><rect y="410" width="360" height="70" fill="#fff"/>`,
+        stage: `<rect width="360" height="480" fill="#2b1654"/><polygon points="20,0 150,480 0,480" fill="#ff7eb6" opacity="0.22"/><polygon points="340,0 360,480 210,480" fill="#7ce8ff" opacity="0.22"/><rect y="390" width="360" height="90" fill="#1f0e3d"/><line x1="0" y1="390" x2="360" y2="390" stroke="#ff7eb6" stroke-width="5"/>`,
+        sakura: `<rect width="360" height="480" fill="#ffeaf5"/><rect width="360" height="270" fill="#e0f4ff" opacity="0.65"/><path d="M0 390 Q180 365 360 395 L360 480 L0 480 Z" fill="#c7f2ce"/><circle cx="48" cy="58" r="42" fill="#ffb8dc" opacity="0.85"/><circle cx="315" cy="65" r="38" fill="#ffd1e8" opacity="0.9"/>`,
+        magic_castle: `<rect width="360" height="480" fill="#2b1e5c"/><circle cx="285" cy="75" r="28" fill="#fff4bd"/><circle cx="297" cy="68" r="24" fill="#2b1e5c"/><text x="40" y="100" fill="#ffe07d" font-size="22">✦</text><path d="M0 400 Q180 375 360 405 L360 480 L0 480 Z" fill="#4f3691"/>`,
+        cafe: `<rect width="360" height="480" fill="#fff3e6"/>${[0,60,120,180,240,300].map((x,i)=>`<path d="M${x} 0 H${x+60} V42 Q${x+30} 58 ${x} 42 Z" fill="${i%2===0?'#ff8ec2':'#fff'}"/>`).join('')}<rect y="395" width="360" height="85" fill="#f3d5c0"/>`,
+        coral_palace: `<rect width="360" height="480" fill="#7ce0f5"/><rect y="380" width="360" height="100" fill="#ffe0b8"/><circle cx="60" cy="120" r="10" fill="#fff" opacity="0.5"/><circle cx="300" cy="180" r="14" fill="#fff" opacity="0.45"/>`,
+        dressroom: `<rect width="360" height="480" fill="#ffeaf5"/><rect x="40" y="60" width="80" height="180" rx="14" fill="#fff" stroke="#ffb3d9" stroke-width="5"/><rect y="395" width="360" height="85" fill="#ffd1e8"/>`,
+        galaxy: `<rect width="360" height="480" fill="#131645"/><ellipse cx="180" cy="200" rx="190" ry="70" fill="#8b5cf6" opacity="0.25" transform="rotate(-18 180 200)"/><circle cx="55" cy="80" r="3" fill="#fff"/><circle cx="300" cy="110" r="2.5" fill="#ffe07d"/><circle cx="140" cy="60" r="2" fill="#fff"/>`,
+        amusement: `<rect width="360" height="480" fill="#232059"/><circle cx="270" cy="140" r="62" fill="none" stroke="#ff9ec7" stroke-width="4" opacity="0.65"/><circle cx="270" cy="140" r="8" fill="#ffe07d"/><rect y="395" width="360" height="85" fill="#3a2f73"/>`,
+        flower_picnic: `<rect width="360" height="480" fill="#d8f3ff"/><path d="M0 370 Q180 345 360 375 L360 480 L0 480 Z" fill="#b7ebbf"/><text x="40" y="420" font-size="22">🌼</text><text x="295" y="415" font-size="22">🌷</text>`,
+        y2k_room: `<rect width="360" height="480" fill="#f3e8ff"/><rect x="30" y="65" width="65" height="75" rx="10" fill="#fff" stroke="#ff9ec7" stroke-width="4"/><text x="48" y="112" font-size="26">💖</text><rect y="395" width="360" height="85" fill="#ffd9ec"/>`,
+        studio: `<rect width="360" height="480" fill="#fff0f8"/><ellipse cx="180" cy="240" rx="150" ry="200" fill="#ffffff" opacity="0.68"/>`
+      };
+      document.getElementById('chibi-bg').innerHTML = bgMap[c.bg] || bgMap.magic_castle;
+
+      // 2) 등 뒤 장식 (날개/백팩)
+      let backHtml = '';
+      if (c.acc.includes('angel_wings') || c.acc.includes('fairy_wings') || c.acc.includes('devil_wings')) {
+        const isDevil = c.acc.includes('devil_wings');
+        const isFairy = c.acc.includes('fairy_wings');
+        const fill = isDevil ? '#543366' : isFairy ? '#d8f5ff' : '#ffffff';
+        const st = isDevil ? '#2b1936' : isFairy ? '#7cc8ff' : '#cbb4e8';
+        backHtml += `<g filter="url(#softShadow)" stroke="${st}" stroke-width="3">
+          <path d="M140 285 C68 222 20 254 46 322 C66 372 118 358 145 322 Z" fill="${fill}"/>
+          <path d="M220 285 C292 222 340 254 314 322 C294 372 242 358 215 322 Z" fill="${fill}"/>
+        </g>`;
+      }
+      if (c.acc.includes('heart_bag')) {
+        backHtml += `<rect x="132" y="278" width="96" height="62" rx="18" fill="#ff8ec2" stroke="${INK}" stroke-width="3"/>`;
+      }
+      document.getElementById('chibi-back-acc').innerHTML = backHtml;
+
+      // 3) 뒷머리 (18종 실루엣 분기)
+      const h = c.hair;
+      let hb = `<path d="M98 150 C88 215 92 275 110 305 L250 305 C268 275 272 215 262 150 Z" fill="${hc.main}" stroke="${INK}" stroke-width="3.2"/>`;
+      if (['long', 'hime', 'halfup', 'idol_braid'].includes(h)) {
+        hb = `<path d="M96 145 C84 240 84 325 102 382 Q180 402 258 382 C276 325 276 240 264 145 Z" fill="${hc.main}" stroke="${INK}" stroke-width="3.2"/>`;
+      } else if (['wave', 'jelly_perm', 'g_fairy_wave', 'g_galaxy_hair'].includes(h)) {
+        hb = `<path d="M94 145 C74 205 96 255 78 318 C68 358 92 388 102 396 Q180 416 258 396 C268 388 292 358 282 318 C264 255 286 205 266 145 Z" fill="${hc.main}" stroke="${INK}" stroke-width="3.2"/>`;
+      } else if (['twintail', 'roll_twin', 'g_star_twin'].includes(h)) {
+        hb += `<path d="M94 155 C46 185 38 275 58 348 C74 356 96 328 96 272 Z" fill="${hc.main}" stroke="${INK}" stroke-width="3.2"/>
+               <path d="M266 155 C314 185 322 275 302 348 C286 356 264 328 264 272 Z" fill="${hc.main}" stroke="${INK}" stroke-width="3.2"/>
+               <circle cx="96" cy="160" r="10" fill="#ff77b7" stroke="#fff" stroke-width="2.5"/><circle cx="264" cy="160" r="10" fill="#ff77b7" stroke="#fff" stroke-width="2.5"/>`;
+      } else if (['ponytail', 'side_pony'].includes(h)) {
+        hb += `<path d="M188 88 C252 76 306 152 288 286 C280 318 258 322 254 290 C262 225 248 158 205 118 Z" fill="${hc.main}" stroke="${INK}" stroke-width="3.2"/>`;
+      } else if (h === 'bun') {
+        hb += `<circle cx="110" cy="100" r="28" fill="${hc.main}" stroke="${INK}" stroke-width="3.2"/><circle cx="250" cy="100" r="28" fill="${hc.main}" stroke="${INK}" stroke-width="3.2"/>`;
+      } else if (h === 'braid') {
+        hb += [0,1,2].map(i=>`<ellipse cx="${98-i*4}" cy="${272+i*28}" rx="14" ry="16" fill="${hc.main}" stroke="${INK}" stroke-width="2.8"/><ellipse cx="${262+i*4}" cy="${272+i*28}" rx="14" ry="16" fill="${hc.main}" stroke="${INK}" stroke-width="2.8"/>`).join('');
+      }
+      document.getElementById('chibi-hair-back').innerHTML = hb;
+
+      // 4) 2등신 SD 치비 바디 & 헤드
+      document.getElementById('chibi-body').innerHTML = `
+        <g stroke="${INK}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="168" y="236" width="24" height="24" rx="10" fill="#ffe6da"/>
+          <path d="M142 266 C120 278 112 315 116 346 C120 356 134 354 136 342 C138 320 144 298 152 284" fill="#ffe6da"/>
+          <path d="M218 266 C240 278 248 315 244 346 C240 356 226 354 224 342 C222 320 216 298 208 284" fill="#ffe6da"/>
+          <path d="M150 352 L148 418 C148 428 168 428 170 418 L175 362" fill="#ffe6da"/>
+          <path d="M210 352 L212 418 C212 428 192 428 190 418 L185 362" fill="#ffe6da"/>
+          <path d="M142 260 Q180 250 218 260 L214 358 L146 358 Z" fill="#ffe6da"/>
+          <rect x="150" y="276" width="60" height="76" rx="10" fill="#ffffff" stroke="#f5b8d5" stroke-width="2.2"/>
+          <ellipse cx="98" cy="182" rx="11" ry="14" fill="#ffe6da"/>
+          <ellipse cx="262" cy="182" rx="11" ry="14" fill="#ffe6da"/>
+          <ellipse cx="180" cy="172" rx="82" ry="74" fill="#ffe6da"/>
+        </g>
+      `;
+
+      // 5) 신발/양말
+      const shCol = {
+        maryjane: '#443248', sneakers: '#ff8ec2', longboots: '#ffffff', toeshoes: '#ffb3d9',
+        loafer_loose: '#7d5243', fur_boots: '#e6c2a8', bear_slipper: '#d99f6c', hightop: '#82c8ff',
+        sandal: '#7de3ca', walker: '#3d3445', g_glass_shoe: '#d6f5ff', g_star_boots: '#bfa0ff'
+      }[c.shoes] || '#443248';
+      const isHigh = ['longboots', 'loafer_loose', 'maryjane', 'g_star_boots'].includes(c.shoes);
+      document.getElementById('chibi-shoes').innerHTML = `
+        <g stroke="${INK}" stroke-width="2.8" stroke-linejoin="round">
+          ${isHigh ? `<rect x="145" y="382" width="27" height="34" rx="6" fill="#fff"/><rect x="188" y="382" width="27" height="34" rx="6" fill="#fff"/>` : ''}
+          <ellipse cx="158" cy="420" rx="18" ry="11" fill="${shCol}"/>
+          <ellipse cx="202" cy="420" rx="18" ry="11" fill="${shCol}"/>
+        </g>
+      `;
+
+      // 6) 하의 / 7) 상의 / 8) 원피스
+      if (c.dress !== 'none') {
+        document.getElementById('chibi-bottom').innerHTML = '';
+        document.getElementById('chibi-top').innerHTML = '';
+        const dMap = {
+          magical_frill: ['#ff8ec2', '#ffe07d'], idol_stage: ['#c2a3ff', '#ff7eb6'],
+          strawberry_lolita: ['#ff94c8', '#ffffff'], sailor_set: ['#3d5085', '#ffffff'],
+          sakura_op: ['#ffb8dc', '#ffffff'], ballerina: ['#ffd1e8', '#ff8ec2'],
+          pajama_set: ['#e8dcff', '#ffffff'], forest_fairy: ['#82e6cf', '#ffe07d'],
+          winter_cape: ['#ff8ec2', '#ffffff'], alice_apron: ['#82c8ff', '#ffffff'],
+          cheer_set: ['#ff6b9d', '#5c4d9e'], g_mermaid: ['#7de3ca', '#ff9ec7'],
+          g_angel_dress: ['#ffffff', '#ffe07d'], g_galaxy_dress: ['#5e43b8', '#7ce8ff'],
+          g_royal_dress: ['#c2a3ff', '#ffe07d']
+        };
+        const [d1, d2] = dMap[c.dress] || ['#ff8ec2', '#ffffff'];
+        document.getElementById('chibi-dress').innerHTML = `
+          <g stroke="${INK}" stroke-width="3" stroke-linejoin="round">
+            <ellipse cx="132" cy="284" rx="16" ry="18" fill="${d2}"/>
+            <ellipse cx="228" cy="284" rx="16" ry="18" fill="${d2}"/>
+            <path d="M144 262 L216 262 L248 394 Q180 412 112 394 Z" fill="${d1}"/>
+            <path d="M148 326 Q180 338 212 326" fill="none" stroke="${d2}" stroke-width="7"/>
+          </g>
+        `;
+      } else {
+        document.getElementById('chibi-dress').innerHTML = '';
+        const isPants = ['cargo', 'jogger'].includes(c.bottom);
+        const isLong = c.bottom === 'lace_long';
+        const bFill = c.bottom === 'plaid_skirt' ? 'url(#chibiPlaid)' : bc.main;
+        document.getElementById('chibi-bottom').innerHTML = isPants
+          ? `<g stroke="${INK}" stroke-width="3" stroke-linejoin="round"><path d="M146 330 L214 330 L220 410 L186 410 L180 366 L174 410 L140 410 Z" fill="${bFill}"/></g>`
+          : `<g stroke="${INK}" stroke-width="3" stroke-linejoin="round"><path d="M146 330 L214 330 L${isLong ? '242 408 Q180 420 118 408' : '236 392 Q180 404 124 392'} Z" fill="${bFill}"/></g>`;
+
+        document.getElementById('chibi-top').innerHTML = `
+          <g stroke="${INK}" stroke-width="3" stroke-linejoin="round">
+            <path d="M142 260 C118 274 110 310 112 336 L136 336 L150 286 Z" fill="${tc.main}"/>
+            <path d="M218 260 C242 274 250 310 248 336 L224 336 L210 286 Z" fill="${tc.main}"/>
+            <path d="M142 260 Q180 252 218 260 L216 336 L144 336 Z" fill="${tc.main}"/>
+            ${['blouse', 'sailor', 'ballet_wrap'].includes(c.top) ? `<path d="M180 278 L166 292 L180 286 L194 292 Z" fill="#ff5ca8" stroke="none"/>` : ''}
+            ${['cardigan', 'denim_jkt', 'tweed', 'bolero'].includes(c.top) ? `<rect x="168" y="262" width="24" height="72" fill="#ffffff" stroke="none"/>` : ''}
+            ${['y2k_star', 'g_spangle_top', 'g_star_jkt'].includes(c.top) ? `<text x="171" y="308" font-size="18">⭐</text>` : ''}
+            ${c.top === 'heart_sweater' ? `<text x="171" y="308" font-size="18">💖</text>` : ''}
+          </g>
+        `;
+      }
+
+      // 9) 앞머리
+      document.getElementById('chibi-hair-front').innerHTML = `
+        <path d="M98 168 C94 82 266 82 262 168 C248 130 226 122 212 156 C198 122 184 124 176 158 C164 122 146 124 136 156 C122 126 108 138 98 168 Z" fill="${hc.main}" stroke="${INK}" stroke-width="3.2" stroke-linejoin="round"/>
+        <path d="M138 118 Q180 105 222 118" fill="none" stroke="${hc.hi}" stroke-width="6" stroke-linecap="round" opacity="0.6"/>
+      `;
+
+      // 10) 표정 (자동 눈 깜빡임 포함)
+      const ex = c.expr;
+      let eyes = '';
+      if (state.isBlinking) {
+        eyes = `<path d="M132 186 Q146 192 160 186" fill="none" stroke="${INK}" stroke-width="3.8" stroke-linecap="round"/>
+                <path d="M200 186 Q214 192 228 186" fill="none" stroke="${INK}" stroke-width="3.8" stroke-linecap="round"/>`;
+      } else if (ex === 'wink') {
+        eyes = `<ellipse cx="146" cy="184" rx="14" ry="17" fill="#3d2745"/><circle cx="141" cy="177" r="5" fill="#fff"/>
+                <path d="M200 185 Q214 173 228 185" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>`;
+      } else if (ex === 'heart') {
+        eyes = `<text x="132" y="195" font-size="26">💖</text><text x="200" y="195" font-size="26">💖</text>`;
+      } else {
+        const ry = ex === 'dreamy' ? 12 : 17;
+        eyes = `<ellipse cx="146" cy="184" rx="14" ry="${ry}" fill="#3d2745"/><circle cx="141" cy="178" r="5" fill="#fff"/><circle cx="151" cy="190" r="2.5" fill="#fff"/>
+                <ellipse cx="214" cy="184" rx="14" ry="${ry}" fill="#3d2745"/><circle cx="209" cy="178" r="5" fill="#fff"/><circle cx="219" cy="190" r="2.5" fill="#fff"/>`;
+      }
+      const mouth = ex === 'wow'
+        ? `<ellipse cx="180" cy="218" rx="7" ry="9" fill="#ff85a8" stroke="${INK}" stroke-width="2.5"/>`
+        : ex === 'tongue'
+        ? `<path d="M168 214 Q180 222 192 214" fill="none" stroke="${INK}" stroke-width="3"/><path d="M174 218 Q180 230 186 218 Z" fill="#ff7aa8"/>`
+        : `<path d="M170 216 Q180 226 190 216" fill="none" stroke="#c25978" stroke-width="3.2" stroke-linecap="round"/>`;
+
+      document.getElementById('chibi-face').innerHTML = `
+        ${eyes}
+        <ellipse cx="122" cy="204" rx="13" ry="7" fill="#ff8cb4" opacity="0.45"/>
+        <ellipse cx="238" cy="204" rx="13" ry="7" fill="#ff8cb4" opacity="0.45"/>
+        ${mouth}
+      `;
+
+      // 11) 마법봉 (손 슬롯)
+      const activeWand = c.acc.find(id => DB.acc.find(a => a.id === id)?.type === 'wand');
+      document.getElementById('chibi-wand').innerHTML = renderWandSVG(activeWand);
+
+      // 12) 앞 머리장식 & 펫
+      let front = '';
+      if (c.acc.includes('headphone')) {
+        front += `<path d="M92 178 C88 68 272 68 268 178" fill="none" stroke="#8ef0d8" stroke-width="9" stroke-linecap="round"/>
+                  <rect x="82" y="162" width="18" height="38" rx="9" fill="#ff8ec2" stroke="${INK}" stroke-width="2.5"/>
+                  <rect x="260" y="162" width="18" height="38" rx="9" fill="#ff8ec2" stroke="${INK}" stroke-width="2.5"/>`;
+      }
+      if (c.acc.includes('catears')) {
+        front += `<path d="M118 112 L106 72 L144 96 Z" fill="#fff" stroke="${INK}" stroke-width="3"/><path d="M242 112 L254 72 L216 96 Z" fill="#fff" stroke="${INK}" stroke-width="3"/>`;
+      }
+      if (c.acc.includes('bunnyears')) {
+        front += `<ellipse cx="136" cy="64" rx="14" ry="34" fill="#fff" stroke="${INK}" stroke-width="3" transform="rotate(-14 136 64)"/>
+                  <ellipse cx="224" cy="64" rx="14" ry="34" fill="#fff" stroke="${INK}" stroke-width="3" transform="rotate(14 224 64)"/>`;
+      }
+      if (c.acc.includes('bigribbon')) {
+        front += `<path d="M180 96 L138 76 L146 110 Z" fill="#ff6eb4" stroke="${INK}" stroke-width="2.8"/><path d="M180 96 L222 76 L214 110 Z" fill="#ff6eb4" stroke="${INK}" stroke-width="2.8"/><circle cx="180" cy="96" r="9" fill="#ff4fa3" stroke="${INK}" stroke-width="2.5"/>`;
+      }
+      if (c.acc.includes('beret')) {
+        front += `<path d="M106 116 C98 66 232 54 256 106 C220 116 140 122 106 116 Z" fill="#ff9ec7" stroke="${INK}" stroke-width="3"/>`;
+      }
+      if (c.acc.includes('g_tiara')) {
+        front += `<path d="M146 104 L156 76 L168 94 L180 66 L192 94 L204 76 L214 104 Z" fill="#ffe07d" stroke="#cc9528" stroke-width="2.5"/>`;
+      }
+      if (c.acc.includes('pet_dog')) front += `<text x="272" y="425" font-size="42" class="pet-float">🐶</text>`;
+      if (c.acc.includes('pet_cat')) front += `<text x="34" y="425" font-size="40" class="pet-float">🐱</text>`;
+      if (c.acc.includes('pet_bunny')) front += `<text x="36" y="370" font-size="38" class="pet-float">🐇</text>`;
+      if (c.acc.includes('g_pet_unicorn')) front += `<text x="270" y="355" font-size="44" class="pet-float">🦄</text>`;
+      if (c.acc.includes('g_pet_fairy')) front += `<text x="40" y="275" font-size="34" class="pet-float">🧚</text>`;
+      document.getElementById('chibi-front-acc').innerHTML = front;
+
+      if (withPop) {
+        const root = document.getElementById('chibi-root');
+        root.classList.remove('animate-chibi-pop');
+        void root.offsetWidth;
+        root.classList.add('animate-chibi-pop');
+        spawnSparkles();
+      }
+    }
+
+    // 3.5초마다 자연스러운 눈 깜빡임
+    setInterval(() => {
+      if (state.stageView === 'fitting' && (state.mode === 'studio' || state.mode === 'mission')) {
+        state.isBlinking = true;
+        renderChibi(false);
+        setTimeout(() => { state.isBlinking = false; renderChibi(false); }, 140);
+      }
+    }, 3600);
+
+    /*************************************************************************
+     * 6. Gemini AI 화보 생성 (마법봉 프롬프트 반영 + 캐싱 + 얼굴 유지)
+     *************************************************************************/
+    function getActiveApiKey() {
+      return (localStorage.getItem('dream_pop_api_key') || '').trim();
+    }
+
+    async function fetchWithRetry(url, payload, maxRetries = 2) {
+      let delay = 1000;
+      for (let i = 0; i <= maxRetries; i++) {
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (res.ok) return await res.json();
+          if (res.status === 429 || res.status >= 500) {
+            if (i < maxRetries) { await new Promise(r => setTimeout(r, delay)); delay *= 2; continue; }
+          }
+          const err = new Error(`HTTP ${res.status}`);
+          err.status = res.status;
+          throw err;
+        } catch (err) {
+          if (err.status && [400, 401, 403].includes(err.status)) throw err;
+          if (i < maxRetries) { await new Promise(r => setTimeout(r, delay)); delay *= 2; continue; }
+          throw err;
+        }
+      }
+    }
+
+    function buildAIPrompt(useFaceRef) {
+      const c = state.config;
+      const st = ART_STYLES.find(x => x.id === c.style) || ART_STYLES[0];
+      const h = DB.hair.find(x => x.id === c.hair) || DB.hair[0];
+      const hc = HAIR_COLORS.find(x => x.id === c.hairColor) || HAIR_COLORS[0];
+      const ex = DB.expr.find(x => x.id === c.expr) || DB.expr[0];
+      const po = DB.pose.find(x => x.id === c.pose) || DB.pose[0];
+      const sh = DB.shoes.find(x => x.id === c.shoes) || DB.shoes[0];
+      const bg = DB.bg.find(x => x.id === c.bg) || DB.bg[0];
+
+      let outfit = '';
+      if (c.dress !== 'none') {
+        const d = DB.dress.find(x => x.id === c.dress);
+        outfit = `wearing ${d ? d.prompt : 'a cute pastel dress'}`;
+      } else {
+        const t = DB.top.find(x => x.id === c.top) || DB.top[0];
+        const tc = TOP_COLORS.find(x => x.id === c.topColor) || TOP_COLORS[0];
+        const b = DB.bottom.find(x => x.id === c.bottom) || DB.bottom[0];
+        const bc = BOTTOM_COLORS.find(x => x.id === c.bottomColor) || BOTTOM_COLORS[0];
+        outfit = `wearing a ${tc.prompt} ${t.prompt} paired with ${bc.prompt} ${b.prompt}`;
+      }
+
+      const accPrompts = c.acc.map(id => DB.acc.find(a => a.id === id)?.prompt).filter(Boolean);
+      const accStr = accPrompts.length ? `Accessories, magic wand & companions: ${accPrompts.join(', ')}.` : '';
+      const wishStr = c.wish.trim() ? `Extra request: "${c.wish.trim()}".` : '';
+      const guard = 'Wholesome, modest, cheerful, age-appropriate fashion illustration for elementary school kids. No text, no watermark, clean full-body framing from head to toe.';
+
+      if (useFaceRef) {
+        return `Keep the EXACT same cute Korean girl's face and identity from the reference image, transforming her styling into this full-body fashion photoshoot in ${st.prompt}.
+Hair: ${hc.prompt} ${h.prompt}.
+Expression & Pose: ${ex.prompt}, ${po.prompt}.
+Outfit: ${outfit}, and ${sh.prompt}.
+${accStr}
+Background: ${bg.prompt}.
+${wishStr}
+${guard}`;
+      }
+      return `Full-body fashion illustration of an adorable 12-year-old Korean girl with bright sparkling eyes, rendered in ${st.prompt}.
+Hair: ${hc.prompt} ${h.prompt}.
+Expression & Pose: ${ex.prompt}, ${po.prompt}.
+Outfit: ${outfit}, and ${sh.prompt}.
+${accStr}
+Background: ${bg.prompt}.
+${wishStr}
+${guard}`;
+    }
+
+    function switchStageView(view) {
+      state.stageView = view;
+      const isAI = view === 'ai';
+      document.getElementById('stage-fitting').classList.toggle('hidden', isAI);
+      document.getElementById('stage-ai').classList.toggle('hidden', !isAI);
+      document.getElementById('tab-view-fitting').className = isAI
+        ? 'px-2.5 py-0.5 rounded-lg font-cute text-[11px] sm:text-xs text-slate-500 hover:bg-white'
+        : 'px-2.5 py-0.5 rounded-lg font-cute text-[11px] sm:text-xs bg-gradient-to-r from-pink-500 to-purple-500 text-white shadow';
+      document.getElementById('tab-view-ai').className = isAI
+        ? 'px-2.5 py-0.5 rounded-lg font-cute text-[11px] sm:text-xs bg-gradient-to-r from-pink-500 to-purple-500 text-white shadow'
+        : 'px-2.5 py-0.5 rounded-lg font-cute text-[11px] sm:text-xs text-slate-500 hover:bg-white';
+    }
+
+    let tipTimer = null;
+    async function renderAIPhoto() {
+      if (state.isGenerating) return;
+      AudioFX.playShutter();
+      switchStageView('ai');
+
+      const keepFace = document.getElementById('toggle-keep-face').checked;
+      const useFaceRef = keepFace && !!state.faceRef;
+      const cacheKey = JSON.stringify({ ...state.config, useFaceRef, refId: useFaceRef ? state.faceRef.id : null });
+
+      const cached = await DBStore.get('cache', cacheKey);
+      if (cached) {
+        displayAIResult(cached);
+        AudioFX.playMagic();
+        showToast('⚡ 저장된 고화질 화보를 0.01초 만에 불러왔어요!');
+        return;
+      }
+
+      state.isGenerating = true;
+      document.getElementById('btn-render-ai').disabled = true;
+      document.getElementById('stage-error').classList.add('hidden');
+      document.getElementById('stage-loading').classList.remove('hidden');
+
+      const tips = ['마법의 조명 세팅 중... ✨', '헤어와 리본을 예쁘게 다듬는 중... 🎀', '마법봉에 반짝이를 담는 중... 🪄', '화보 촬영 완료 직전! 찰칵! 📸'];
+      let idx = 0;
+      const tipEl = document.getElementById('loading-tip');
+      tipEl.textContent = tips[0];
+      tipTimer = setInterval(() => { idx = (idx + 1) % tips.length; tipEl.textContent = tips[idx]; }, 1900);
+
+      try {
+        const parts = [{ text: buildAIPrompt(useFaceRef) }];
+        if (useFaceRef) parts.push({ inlineData: { mimeType: state.faceRef.mime, data: state.faceRef.base64 } });
+
+        const activeKey = getActiveApiKey();
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent?key=${activeKey}`;
+        const result = await fetchWithRetry(url, {
+          contents: [{ role: 'user', parts }],
+          generationConfig: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: '3:4' } }
+        }, 2);
+
+        const imgPart = result?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+        if (!imgPart?.inlineData?.data) throw new Error('이미지 생성 실패');
+
+        const mime = imgPart.inlineData.mimeType || 'image/png';
+        const b64 = imgPart.inlineData.data;
+        const dataUrl = `data:${mime};base64,${b64}`;
+
+        if (!state.faceRef || !keepFace) {
+          state.faceRef = { id: Date.now(), dataUrl, base64: b64, mime };
+          await DBStore.put('meta', state.faceRef, 'faceRef');
+        }
+
+        await DBStore.put('cache', dataUrl, cacheKey);
+        await DBStore.put('gallery', {
+          id: Date.now(),
+          date: new Date().toLocaleDateString('ko-KR'),
+          label: `${ART_STYLES.find(x => x.id === state.config.style)?.name.split(' ')[0]} · ${DB.bg.find(x => x.id === state.config.bg)?.name}`,
+          dataUrl, base64: b64, mime
+        });
+
+        displayAIResult(dataUrl);
+        AudioFX.playMagic();
+        launchConfetti();
+
+        // 미션 AI 화보 보너스 (미션당 최초 1회 엄격 제한)
+        if (state.mode === 'mission') {
+          const m = MISSIONS[state.missionIdx];
+          const rec = getMissionRec(m.id);
+          if (!rec.photoBonusClaimed) {
+            rec.photoBonusClaimed = true;
+            saveLocalState();
+            addReward(100, 15);
+            showToast('🎉 AI 화보 완성! 미션 최초 촬영 보너스 ⭐ +100 코인!');
+          } else {
+            showToast('✨ AI 화보 완성! (이 미션의 촬영 보너스는 이미 받았어요)');
+          }
+        } else {
+          showToast('✨ 고화질 AI 화보 완성! 내 화보집에 자동 저장되었어요!');
+        }
+      } catch (e) {
+        const isAuthErr = e && [400, 401, 403].includes(e.status);
+        const hasKey = !!getActiveApiKey();
+        if (isAuthErr && !hasKey) {
+          document.getElementById('error-title').textContent = 'API 키가 필요해요! 🔑';
+          document.getElementById('error-desc').textContent = '우측 상단 ⚙️ 설정에서 Google AI Studio API 키를 먼저 입력해 주세요!';
+          document.getElementById('btn-error-settings').classList.remove('hidden');
+        } else if (isAuthErr && hasKey) {
+          document.getElementById('error-title').textContent = 'API 키를 확인해 주세요! 🔑';
+          document.getElementById('error-desc').textContent = '입력된 API 키가 올바르지 않거나 권한이 부족해요. ⚙️ 설정에서 다시 확인해 주세요.';
+          document.getElementById('btn-error-settings').classList.remove('hidden');
+        } else {
+          document.getElementById('error-title').textContent = '앗, 카메라 연결이 잠시 끊겼어요!';
+          document.getElementById('error-desc').textContent = '잠시 후 다시 촬영 버튼을 눌러주세요.';
+          document.getElementById('btn-error-settings').classList.add('hidden');
+        }
+        document.getElementById('stage-error').classList.remove('hidden');
+      } finally {
+        clearInterval(tipTimer);
+        document.getElementById('stage-loading').classList.add('hidden');
+        document.getElementById('btn-render-ai').disabled = false;
+        state.isGenerating = false;
+      }
+    }
+
+    function displayAIResult(dataUrl) {
+      state.currentAiUrl = dataUrl;
+      const img = document.getElementById('ai-photo-img');
+      img.src = dataUrl;
+      img.classList.remove('hidden');
+      document.getElementById('ai-empty-guide').classList.add('hidden');
+    }
+
+    /*************************************************************************
+     * 7. 옷장 UI 렌더링 (독립 스크롤 그리드)
+     *************************************************************************/
+    function rarityBadge(r) {
+      if (!r) return '';
+      const cls = r === 'SSR' ? 'bg-gradient-to-r from-amber-400 to-pink-500' : 'bg-purple-500';
+      return `<span class="absolute top-1 left-1 px-1 py-0.5 rounded text-[8px] font-black text-white ${cls}">${r}</span>`;
+    }
+
+    function renderTabs() {
+      const box = document.getElementById('category-tabs');
+      box.innerHTML = CATEGORIES.map(cat => `
+        <button data-tab="${cat.id}" class="cat-tab shrink-0 px-2.5 py-1 rounded-xl font-cute text-xs flex items-center gap-1 border-2 transition-all ${
+          state.activeTab === cat.id
+            ? 'bg-gradient-to-r from-pink-500 to-purple-500 text-white border-white shadow'
+            : 'bg-white text-slate-600 border-pink-100 hover:bg-pink-50'
+        }"><span>${cat.icon}</span><span>${cat.label}</span></button>
+      `).join('');
+
+      box.querySelectorAll('.cat-tab').forEach(b => b.addEventListener('click', () => {
+        AudioFX.playPop();
+        state.activeTab = b.dataset.tab;
+        renderTabs(); renderSubControls(); renderGrid();
+      }));
+    }
+
+    function renderSubControls() {
+      const box = document.getElementById('sub-controls');
+      const tab = state.activeTab;
+
+      if (tab === 'style') {
+        box.classList.remove('hidden');
+        box.innerHTML = `<div class="flex gap-1.5">
+          ${[['style','🎨 화풍(5)'],['expr','😊 표정(8)'],['pose','💃 포즈(8)']].map(([k,l])=>`
+            <button data-ssub="${k}" class="ssub-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border ${state.styleSubTab===k?'bg-pink-500 text-white border-pink-500':'bg-white text-pink-600 border-pink-200'}">${l}</button>
+          `).join('')}
+        </div>`;
+        box.querySelectorAll('.ssub-btn').forEach(b => b.addEventListener('click', () => {
+          AudioFX.playPop(); state.styleSubTab = b.dataset.ssub; renderSubControls(); renderGrid();
+        }));
+      } else if (tab === 'hair') {
+        box.classList.remove('hidden');
+        box.innerHTML = `<div class="flex items-center gap-1 flex-wrap"><span class="text-[11px] font-bold text-slate-500 mr-0.5">색상:</span>
+          ${HAIR_COLORS.map(c=>`<button data-hc="${c.id}" title="${c.name}" class="hc-btn w-5 h-5 rounded-full border-2 ${state.config.hairColor===c.id?'border-pink-500 scale-110':'border-white shadow'}" style="background:${c.main}"></button>`).join('')}
+        </div>`;
+        box.querySelectorAll('.hc-btn').forEach(b => b.addEventListener('click', () => {
+          AudioFX.playPop(); pushHistory(); state.config.hairColor = b.dataset.hc; renderSubControls(); renderChibi(true);
+        }));
+      } else if (tab === 'top') {
+        box.classList.remove('hidden');
+        box.innerHTML = `<div class="flex items-center gap-1 flex-wrap"><span class="text-[11px] font-bold text-slate-500 mr-0.5">색상:</span>
+          ${TOP_COLORS.map(c=>`<button data-tc="${c.id}" title="${c.name}" class="tc-btn w-5 h-5 rounded-full border-2 ${state.config.topColor===c.id?'border-pink-500 scale-110':'border-slate-200'}" style="background:${c.main}"></button>`).join('')}
+        </div>`;
+        box.querySelectorAll('.tc-btn').forEach(b => b.addEventListener('click', () => {
+          AudioFX.playPop(); pushHistory(); state.config.topColor = b.dataset.tc; renderSubControls(); renderChibi(true);
+        }));
+      } else if (tab === 'bottom') {
+        box.classList.remove('hidden');
+        box.innerHTML = `<div class="flex items-center gap-1 flex-wrap"><span class="text-[11px] font-bold text-slate-500 mr-0.5">색상:</span>
+          ${BOTTOM_COLORS.map(c=>`<button data-bc="${c.id}" title="${c.name}" class="bc-btn w-5 h-5 rounded-full border-2 ${state.config.bottomColor===c.id?'border-pink-500 scale-110':'border-slate-200'}" style="background:${c.main}"></button>`).join('')}
+        </div>`;
+        box.querySelectorAll('.bc-btn').forEach(b => b.addEventListener('click', () => {
+          AudioFX.playPop(); pushHistory(); state.config.bottomColor = b.dataset.bc; renderSubControls(); renderChibi(true);
+        }));
+      } else if (tab === 'acc') {
+        box.classList.remove('hidden');
+        box.innerHTML = `<div class="flex items-center justify-between text-[11px] font-bold text-purple-600">
+          <span>🪄 마법봉은 손에 자동 착용! 다중 착용 (${state.config.acc.length}/4)</span>
+          <button id="btn-clear-acc" class="px-2 py-0.5 rounded-full bg-pink-100 text-pink-600">모두 해제</button>
+        </div>`;
+        document.getElementById('btn-clear-acc').addEventListener('click', () => {
+          AudioFX.playPop(); pushHistory(); state.config.acc = []; renderSubControls(); renderGrid(); renderChibi(true);
+        });
+      } else {
+        box.classList.add('hidden');
+      }
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById('items-grid');
+      const tab = state.activeTab;
+      const key = tab === 'style' ? state.styleSubTab : tab;
+      const list = key === 'style' ? ART_STYLES : (DB[key] || []);
+
+      grid.innerHTML = list.map(item => {
+        const unlocked = isUnlocked(item);
+        const selected = key === 'acc' ? state.config.acc.includes(item.id) : state.config[key] === item.id;
+        return `
+          <button data-id="${item.id}" class="wardrobe-card relative ${selected?'selected':''} ${!unlocked?'locked':''} p-2 pt-4 rounded-2xl bg-white border-2 border-pink-100 hover:border-pink-300 flex flex-col items-center gap-1 shadow-sm">
+            ${rarityBadge(item.rarity)}
+            ${!unlocked ? '<span class="absolute top-1 right-1 text-[10px]">🔒</span>' : ''}
+            <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-pink-50 to-purple-50 flex items-center justify-center text-xl sm:text-2xl">${item.icon}</div>
+            <span class="text-[10px] sm:text-[11px] font-bold text-slate-700 leading-tight text-center">${item.name}</span>
+          </button>`;
+      }).join('');
+
+      grid.querySelectorAll('.wardrobe-card').forEach(card => {
+        card.addEventListener('click', () => {
+          const id = card.dataset.id;
+          const item = list.find(i => i.id === id);
+          if (!isUnlocked(item)) {
+            showToast('🔒 럭키 가챠에서 뽑으면 해금되는 레어 아이템이에요!');
+            return;
+          }
+          AudioFX.playPop();
+          pushHistory();
+          if (state.stageView === 'ai') switchStageView('fitting');
+
+          if (key === 'acc') {
+            if (state.config.acc.includes(id)) {
+              state.config.acc = state.config.acc.filter(x => x !== id);
+            } else {
+              // 마법봉은 손 슬롯 1개만 유지 (다른 마법봉 선택 시 기존 마법봉 교체)
+              if (item.type === 'wand') {
+                state.config.acc = state.config.acc.filter(aId => DB.acc.find(a => a.id === aId)?.type !== 'wand');
+                AudioFX.playMagic();
+              }
+              if (state.config.acc.length >= 4) {
+                showToast('소품 & 마법봉은 최대 4개까지 착용할 수 있어요!');
+                return;
+              }
+              state.config.acc.push(id);
+            }
+            renderSubControls();
+          } else if (key === 'top' || key === 'bottom') {
+            state.config[key] = id;
+            if (state.config.dress !== 'none') state.config.dress = 'none';
+          } else {
+            state.config[key] = id;
+          }
+
+          renderGrid();
+          renderChibi(true);
+        });
+      });
+    }
+
+    /*************************************************************************
+     * 8. 미션 시스템 (12종 + 중복 코인 수령 완전 차단)
+     *************************************************************************/
+    function updateMissionBar() {
+      const m = MISSIONS[state.missionIdx];
+      const rec = getMissionRec(m.id);
+      document.getElementById('mission-bar-title').textContent = m.title;
+      document.getElementById('mission-bar-desc').textContent = m.desc;
+      document.getElementById('mission-bar-badge').classList.toggle('hidden', !rec.claimed);
+    }
+
+    function renderMissionListModal() {
+      const box = document.getElementById('mission-list-container');
+      box.innerHTML = MISSIONS.map((m, idx) => {
+        const rec = getMissionRec(m.id);
+        const isCur = idx === state.missionIdx;
+        return `
+          <button data-midx="${idx}" class="mission-pick-btn text-left p-3 rounded-2xl border-2 transition-all ${
+            isCur ? 'border-pink-400 bg-pink-50' : 'border-pink-100 bg-white hover:border-pink-300'
+          }">
+            <div class="flex items-center justify-between gap-1 mb-1">
+              <span class="font-cute text-sm text-purple-800">${idx + 1}. ${m.title}</span>
+              ${rec.claimed
+                ? `<span class="px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[9px] font-black shrink-0">✅ 클리어 (보상 완료)</span>`
+                : `<span class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700 text-[9px] font-black shrink-0">⭐ +${m.reward}</span>`
+              }
+            </div>
+            <p class="text-[11px] text-slate-500 leading-snug mb-1.5">${m.desc}</p>
+            <div class="text-[10px] font-bold text-pink-500">최고 점수: ${rec.bestScore > 0 ? rec.bestScore + '점' : '미도전'}</div>
+          </button>`;
+      }).join('');
+
+      box.querySelectorAll('.mission-pick-btn').forEach(b => b.addEventListener('click', () => {
+        AudioFX.playPop();
+        state.missionIdx = Number(b.dataset.midx);
+        updateMissionBar();
+        document.getElementById('modal-missions').classList.add('hidden');
+        document.getElementById('modal-missions').classList.remove('flex');
+      }));
+    }
+
+    function judgeMission() {
+      const m = MISSIONS[state.missionIdx];
+      const rec = getMissionRec(m.id);
+
+      let match = 0;
+      const chk = (cat, id) => { if ((DB[cat] || []).find(x => x.id === id)?.tags?.includes(m.tag)) match++; };
+      chk('hair', state.config.hair);
+      if (state.config.dress !== 'none') { chk('dress', state.config.dress); chk('dress', state.config.dress); }
+      else { chk('top', state.config.top); chk('bottom', state.config.bottom); }
+      chk('shoes', state.config.shoes);
+      chk('bg', state.config.bg);
+      state.config.acc.forEach(a => chk('acc', a));
+
+      const hasWand = state.config.acc.some(id => DB.acc.find(a => a.id === id)?.type === 'wand');
+      const scTheme = Math.min(100, 46 + match * 11);
+      const scColor = Math.min(100, 74 + Math.floor(Math.random() * 23));
+      const scGlam = Math.min(100, 62 + state.config.acc.length * 8 + (hasWand ? 10 : 0));
+      const avg = Math.round((scTheme + scColor + scGlam) / 3);
+      const passed = avg >= 75;
+      const stars = avg >= 92 ? 5 : avg >= 82 ? 4 : avg >= 75 ? 3 : 2;
+
+      if (avg > rec.bestScore) rec.bestScore = avg;
+
+      const rewardEl = document.getElementById('judge-reward');
+      let comment = '';
+
+      if (passed) {
+        if (!rec.claimed) {
+          // 최초 1회 클리어 보상 지급!
+          rec.claimed = true;
+          saveLocalState();
+          addReward(m.reward, 35);
+          rewardEl.className = 'rounded-2xl py-2 px-3 mb-4 font-cute text-xs sm:text-sm border-2 bg-amber-50 border-amber-300 text-amber-700';
+          rewardEl.textContent = `🎉 최초 클리어 보상 획득! ⭐ +${m.reward} 코인 / ✨ +35 EXP`;
+          comment = `축하해요! "${m.title}" 미션을 ${avg}점으로 완벽하게 클리어했어요! 👑`;
+          launchConfetti();
+        } else {
+          // 이미 보상 수령한 미션 -> 중복 코인 지급 완전 차단!
+          saveLocalState();
+          rewardEl.className = 'rounded-2xl py-2 px-3 mb-4 font-cute text-xs sm:text-sm border-2 bg-slate-100 border-slate-300 text-slate-600';
+          rewardEl.textContent = '이미 보상을 받은 미션이에요! 중복 코인은 지급되지 않아요.';
+          comment = `재도전 점수 ${avg}점! (최고 기록: ${rec.bestScore}점) 다른 미션에 도전해서 코인을 모아보세요! ✨`;
+        }
+        AudioFX.playMagic();
+      } else {
+        saveLocalState();
+        rewardEl.className = 'rounded-2xl py-2 px-3 mb-4 font-cute text-xs sm:text-sm border-2 bg-pink-50 border-pink-200 text-pink-600';
+        rewardEl.textContent = `아쉬워요! 75점 이상이면 클리어! (현재 ${avg}점)`;
+        comment = `"${m.title}" 주제에 어울리는 의상이나 배경, 마법봉을 조금 더 맞춰보면 합격할 수 있어요! 💪`;
+        AudioFX.playPop();
+      }
+
+      updateMissionBar();
+
+      document.getElementById('judge-stars').textContent = '⭐'.repeat(stars) + '☆'.repeat(5 - stars);
+      document.getElementById('judge-title').textContent = passed ? `합격! ${avg}점 👑` : `조금만 더! ${avg}점 💡`;
+      document.getElementById('judge-mission-name').textContent = `미션: ${m.title}`;
+      document.getElementById('sc-theme').textContent = `${scTheme}점`;
+      document.getElementById('sc-color').textContent = `${scColor}점`;
+      document.getElementById('sc-glam').textContent = `${scGlam}점`;
+      document.getElementById('judge-comment').textContent = comment;
+
+      const modal = document.getElementById('modal-judge');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+      setTimeout(() => {
+        document.getElementById('bar-theme').style.width = `${scTheme}%`;
+        document.getElementById('bar-color').style.width = `${scColor}%`;
+        document.getElementById('bar-glam').style.width = `${scGlam}%`;
+      }, 60);
+    }
+
+    /*************************************************************************
+     * 9. 럭키 가챠 & 화보집 & 포토카드 & 유틸리티
+     *************************************************************************/
+    function renderGachaCatalog() {
+      const got = GACHA_POOL.filter(i => state.unlocked.includes(i.id)).length;
+      const pct = Math.round((got / GACHA_POOL.length) * 100);
+      document.getElementById('gacha-progress-text').textContent = `${got} / ${GACHA_POOL.length} (${pct}%)`;
+      document.getElementById('gacha-progress-bar').style.width = `${pct}%`;
+
+      document.getElementById('gacha-catalog').innerHTML = GACHA_POOL.map(item => {
+        const has = state.unlocked.includes(item.id);
+        return `<div class="relative p-2 pt-4 rounded-2xl border-2 text-center ${has ? 'bg-pink-50 border-pink-300' : 'bg-slate-50 border-slate-200 opacity-65'}">
+          ${rarityBadge(item.rarity)}
+          <div class="text-2xl mb-0.5">${item.icon}</div>
+          <div class="text-[10px] font-bold leading-tight">${item.name}</div>
+        </div>`;
+      }).join('');
+    }
+
+    function pullGacha() {
+      if (state.coins < 100) { showToast('⭐ 스타 코인이 부족해요! 미션을 클리어해 모아보세요!'); return; }
+      state.coins -= 100;
+      saveLocalState(); updateHUD(); AudioFX.playPop();
+
+      const m = document.getElementById('gacha-machine');
+      m.classList.remove('gacha-shaking'); void m.offsetWidth; m.classList.add('gacha-shaking');
+
+      setTimeout(() => {
+        const picked = GACHA_POOL[Math.floor(Math.random() * GACHA_POOL.length)];
+        const dup = state.unlocked.includes(picked.id);
+        if (dup) {
+          state.coins += 40;
+          document.getElementById('gacha-res-msg').textContent = '이미 보유 중인 아이템이라 ⭐ 40 코인을 환급해 드렸어요!';
+        } else {
+          state.unlocked.push(picked.id);
+          document.getElementById('gacha-res-msg').textContent = '🎉 새로운 레어 아이템 해금! 스튜디오에서 바로 입어보세요!';
+          launchConfetti();
+        }
+        saveLocalState(); updateHUD(); renderGachaCatalog(); AudioFX.playMagic();
+        document.getElementById('gacha-res-rarity').textContent = picked.rarity;
+        document.getElementById('gacha-res-icon').textContent = picked.icon;
+        document.getElementById('gacha-res-name').textContent = picked.name;
+        const modal = document.getElementById('modal-gacha-res');
+        modal.classList.remove('hidden'); modal.classList.add('flex');
+      }, 900);
+    }
+
+    async function renderLookbook() {
+      const list = (await DBStore.getAll('gallery')).sort((a, b) => b.id - a.id);
+      document.getElementById('lookbook-count').textContent = `${list.length}장 저장됨`;
+      const grid = document.getElementById('lookbook-grid');
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-full py-12 text-center text-sm text-slate-400">아직 촬영한 AI 화보가 없어요. 스튜디오에서 ✨ 고화질 AI 화보 완성을 눌러보세요!</div>`;
+        return;
+      }
+      grid.innerHTML = list.map(item => `
+        <div class="bg-white rounded-2xl p-2 border-2 border-pink-100 shadow-sm flex flex-col gap-1.5">
+          <img src="${item.dataUrl}" data-zoom="${item.id}" alt="AI 화보" class="lb-zoom w-full aspect-[3/4] object-cover rounded-xl cursor-pointer" />
+          <div class="text-[11px] font-bold text-purple-700 truncate">${item.label}</div>
+          <div class="flex gap-1">
+            <button data-pcard="${item.id}" class="lb-pcard flex-1 py-1 rounded-lg bg-pink-100 text-pink-600 text-[11px] font-bold">📸 포카</button>
+            <button data-del="${item.id}" class="lb-del px-2 py-1 rounded-lg bg-slate-100 text-slate-500 text-[11px] font-bold">삭제</button>
+          </div>
+        </div>
+      `).join('');
+
+      grid.querySelectorAll('.lb-zoom').forEach(el => el.addEventListener('click', () => {
+        const item = list.find(x => x.id === Number(el.dataset.zoom));
+        if (!item) return;
+        state.zoomItem = item;
+        document.getElementById('zoom-label').textContent = item.label;
+        document.getElementById('zoom-img').src = item.dataUrl;
+        const m = document.getElementById('modal-zoom');
+        m.classList.remove('hidden'); m.classList.add('flex');
+      }));
+      grid.querySelectorAll('.lb-pcard').forEach(b => b.addEventListener('click', () => {
+        const item = list.find(x => x.id === Number(b.dataset.pcard));
+        if (item) openPhotocard(item.dataUrl);
+      }));
+      grid.querySelectorAll('.lb-del').forEach(b => b.addEventListener('click', async () => {
+        await DBStore.del('gallery', Number(b.dataset.del));
+        renderLookbook();
+        showToast('화보가 삭제되었어요.');
+      }));
+    }
+
+    function openPhotocard(src) {
+      if (src) {
+        state.photocardSrc = src;
+      } else if (state.currentAiUrl) {
+        state.photocardSrc = state.currentAiUrl;
+      } else {
+        // AI 화보가 없으면 현재 SD 치비 SVG를 포토카드로 변환
+        const svgStr = new XMLSerializer().serializeToString(document.getElementById('chibi-svg'));
+        state.photocardSrc = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
+      }
+      AudioFX.playPop();
+      const m = document.getElementById('modal-photocard');
+      m.classList.remove('hidden'); m.classList.add('flex');
+      drawPhotocard();
+    }
+
+    function drawPhotocard() {
+      if (!state.photocardSrc) return;
+      const canvas = document.getElementById('photocard-canvas');
+      const ctx = canvas.getContext('2d');
+      const st = state.photocardStyle;
+      const caption = document.getElementById('photocard-title').value || '✨ DREAM POP! ✨';
+      const today = new Date().toLocaleDateString('ko-KR');
+
+      const img = new Image();
+      img.onload = () => {
+        ctx.clearRect(0, 0, 540, 780);
+        if (st === 'idol') {
+          const g = ctx.createLinearGradient(0, 0, 540, 780);
+          g.addColorStop(0, '#ffd6ec'); g.addColorStop(0.5, '#e8dcff'); g.addColorStop(1, '#d8f5f0');
+          ctx.fillStyle = g; ctx.fillRect(0, 0, 540, 780);
+          ctx.drawImage(img, 30, 30, 480, 640);
+          ctx.strokeStyle = '#fff'; ctx.lineWidth = 8; ctx.strokeRect(30, 30, 480, 640);
+          ctx.fillStyle = '#ff4fa3'; ctx.font = 'bold 26px "Jua", sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(caption, 270, 725);
+          ctx.fillStyle = '#8b5cf6'; ctx.font = 'bold 15px "Noto Sans KR", sans-serif';
+          ctx.fillText(`🪄 ${today} · DREAM POP MAGICAL 🪄`, 270, 756);
+        } else if (st === 'polaroid') {
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 540, 780);
+          ctx.drawImage(img, 36, 36, 468, 624);
+          ctx.fillStyle = '#5b3e5c'; ctx.font = 'bold 26px "Jua", sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(caption, 270, 718);
+          ctx.fillStyle = '#9ca3af'; ctx.font = '16px "Noto Sans KR", sans-serif';
+          ctx.fillText(today, 270, 750);
+        } else {
+          ctx.drawImage(img, 0, 0, 540, 720);
+          ctx.fillStyle = '#ff5ca8'; ctx.fillRect(0, 720, 540, 60);
+          ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.font = '900 52px "Jua", sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('DREAM POP', 270, 72);
+          ctx.fillStyle = '#ffffff'; ctx.font = 'bold 24px "Jua", sans-serif';
+          ctx.fillText(caption, 270, 758);
+        }
+      };
+      img.src = state.photocardSrc;
+    }
+
+    function spawnSparkles() {
+      const layer = document.getElementById('sparkle-layer');
+      const syms = ['✨', '💖', '⭐', '🪄', '✦'];
+      for (let i = 0; i < 6; i++) {
+        const d = document.createElement('div');
+        d.className = 'sparkle-fx text-base';
+        d.textContent = syms[Math.floor(Math.random() * syms.length)];
+        d.style.left = (32 + Math.random() * 36) + '%';
+        d.style.top = (25 + Math.random() * 45) + '%';
+        d.style.setProperty('--tx', ((Math.random() - 0.5) * 100) + 'px');
+        d.style.setProperty('--ty', ((Math.random() - 0.5) * 100 - 15) + 'px');
+        layer.appendChild(d);
+        setTimeout(() => d.remove(), 650);
+      }
+    }
+
+    function launchConfetti() {
+      const cols = ['#ff77b7', '#b78cff', '#7de8d0', '#ffe07d', '#82c8ff'];
+      for (let i = 0; i < 45; i++) {
+        const c = document.createElement('div');
+        c.className = 'confetti-piece rounded-sm';
+        c.style.left = Math.random() * 100 + 'vw';
+        c.style.width = (7 + Math.random() * 6) + 'px';
+        c.style.height = (8 + Math.random() * 8) + 'px';
+        c.style.background = cols[i % cols.length];
+        c.style.setProperty('--dur', (1.7 + Math.random() * 1.4) + 's');
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), 3300);
+      }
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const b = document.getElementById('toast-box');
+      document.getElementById('toast-text').textContent = msg;
+      b.classList.remove('opacity-0', 'translate-y-3');
+      b.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        b.classList.add('opacity-0', 'translate-y-3');
+        b.classList.remove('opacity-100', 'translate-y-0');
+      }, 2400);
+    }
+
+    /*************************************************************************
+     * 10. 초기화 및 이벤트 바인딩
+     *************************************************************************/
+    window.addEventListener('DOMContentLoaded', async () => {
+      await DBStore.init();
+      loadLocalState();
+      const ref = await DBStore.get('meta', 'faceRef');
+      if (ref) state.faceRef = ref;
+
+      updateHUD();
+      updateMissionBar();
+      renderTabs();
+      renderSubControls();
+      renderGrid();
+      renderChibi(false);
+
+      // 모드 전환
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          AudioFX.playPop();
+          state.mode = btn.dataset.mode;
+          document.querySelectorAll('.mode-btn').forEach(b => {
+            b.className = 'mode-btn px-2 sm:px-2.5 py-1 rounded-lg font-cute text-[11px] sm:text-xs transition-all ' +
+              (b.dataset.mode === state.mode ? 'bg-gradient-to-r from-pink-500 to-purple-500 text-white shadow' : 'text-slate-600 hover:bg-white');
+          });
+          document.getElementById('view-main').classList.toggle('hidden', state.mode === 'gacha' || state.mode === 'lookbook');
+          document.getElementById('view-gacha').classList.toggle('hidden', state.mode !== 'gacha');
+          document.getElementById('view-lookbook').classList.toggle('hidden', state.mode !== 'lookbook');
+          document.getElementById('mission-bar').classList.toggle('hidden', state.mode !== 'mission');
+
+          if (state.mode === 'gacha') renderGachaCatalog();
+          if (state.mode === 'lookbook') renderLookbook();
+        });
+      });
+
+      // BGM & SFX
+      document.getElementById('btn-bgm').addEventListener('click', e => {
+        const on = AudioFX.toggleBGM();
+        e.currentTarget.textContent = on ? '🎵 ON' : '🎵';
+        showToast(on ? '🎵 파스텔 오르골 BGM 켜짐!' : '🎵 BGM 꺼짐');
+      });
+      document.getElementById('btn-sfx').addEventListener('click', e => {
+        AudioFX.sfxOn = !AudioFX.sfxOn;
+        e.currentTarget.textContent = AudioFX.sfxOn ? '🔊' : '🔇';
+      });
+
+      // 스테이지 뷰 전환
+      document.getElementById('tab-view-fitting').addEventListener('click', () => { AudioFX.playPop(); switchStageView('fitting'); });
+      document.getElementById('tab-view-ai').addEventListener('click', () => { AudioFX.playPop(); switchStageView('ai'); });
+
+      // AI 화보 촬영
+      document.getElementById('btn-render-ai').addEventListener('click', renderAIPhoto);
+      document.getElementById('btn-retry-ai').addEventListener('click', renderAIPhoto);
+      document.getElementById('btn-error-back').addEventListener('click', () => {
+        document.getElementById('stage-error').classList.add('hidden');
+        switchStageView('fitting');
+      });
+
+      // 소원 입력
+      document.getElementById('custom-wish').addEventListener('input', e => { state.config.wish = e.target.value; });
+
+      // 랜덤 / 되돌리기 / 초기화
+      document.getElementById('btn-random').addEventListener('click', () => {
+        AudioFX.playPop(); pushHistory();
+        if (state.stageView === 'ai') switchStageView('fitting');
+        const pick = list => { const p = list.filter(isUnlocked); return p[Math.floor(Math.random() * p.length)].id; };
+        state.config.hair = pick(DB.hair);
+        state.config.hairColor = HAIR_COLORS[Math.floor(Math.random() * HAIR_COLORS.length)].id;
+        state.config.expr = pick(DB.expr);
+        state.config.pose = pick(DB.pose);
+        state.config.topColor = TOP_COLORS[Math.floor(Math.random() * TOP_COLORS.length)].id;
+        state.config.bottomColor = BOTTOM_COLORS[Math.floor(Math.random() * BOTTOM_COLORS.length)].id;
+        state.config.shoes = pick(DB.shoes);
+        state.config.bg = pick(DB.bg);
+        if (Math.random() < 0.42) {
+          state.config.dress = pick(DB.dress.filter(d => d.id !== 'none'));
+        } else {
+          state.config.dress = 'none';
+          state.config.top = pick(DB.top);
+          state.config.bottom = pick(DB.bottom);
+        }
+        const wands = DB.acc.filter(a => a.type === 'wand' && isUnlocked(a));
+        const others = DB.acc.filter(a => a.type !== 'wand' && isUnlocked(a)).sort(() => Math.random() - 0.5);
+        state.config.acc = [wands[Math.floor(Math.random() * wands.length)].id, others[0].id];
+        renderSubControls(); renderGrid(); renderChibi(true);
+        showToast('🎲 랜덤 매지컬 코디 완성!');
+      });
+
+      document.getElementById('btn-undo').addEventListener('click', () => {
+        if (!state.history.length) { showToast('되돌릴 기록이 없어요!'); return; }
+        AudioFX.playPop();
+        state.config = JSON.parse(state.history.pop());
+        document.getElementById('custom-wish').value = state.config.wish || '';
+        renderSubControls(); renderGrid(); renderChibi(true);
+      });
+
+      document.getElementById('btn-reset').addEventListener('click', () => {
+        AudioFX.playPop(); pushHistory();
+        state.config = JSON.parse(JSON.stringify(defaultConfig));
+        document.getElementById('custom-wish').value = '';
+        renderSubControls(); renderGrid(); renderChibi(true);
+        showToast('🔄 기본 코디로 초기화했어요!');
+      });
+
+      // 미션 목록 & 심사
+      document.getElementById('btn-open-mission-list').addEventListener('click', () => {
+        AudioFX.playPop(); renderMissionListModal();
+        const m = document.getElementById('modal-missions');
+        m.classList.remove('hidden'); m.classList.add('flex');
+      });
+      document.getElementById('btn-close-missions').addEventListener('click', () => {
+        document.getElementById('modal-missions').classList.add('hidden');
+        document.getElementById('modal-missions').classList.remove('flex');
+      });
+      document.getElementById('btn-judge-mission').addEventListener('click', judgeMission);
+      document.getElementById('btn-judge-close').addEventListener('click', () => {
+        document.getElementById('modal-judge').classList.add('hidden');
+        document.getElementById('modal-judge').classList.remove('flex');
+      });
+      document.getElementById('btn-judge-list').addEventListener('click', () => {
+        document.getElementById('modal-judge').classList.add('hidden');
+        document.getElementById('modal-judge').classList.remove('flex');
+        renderMissionListModal();
+        const m = document.getElementById('modal-missions');
+        m.classList.remove('hidden'); m.classList.add('flex');
+      });
+
+      // 가챠
+      document.getElementById('btn-pull-gacha').addEventListener('click', pullGacha);
+      document.getElementById('btn-gacha-ok').addEventListener('click', () => {
+        document.getElementById('modal-gacha-res').classList.add('hidden');
+        document.getElementById('modal-gacha-res').classList.remove('flex');
+      });
+
+      // 포토카드
+      document.getElementById('btn-open-photocard').addEventListener('click', () => openPhotocard());
+      document.getElementById('btn-close-photocard').addEventListener('click', () => {
+        document.getElementById('modal-photocard').classList.add('hidden');
+        document.getElementById('modal-photocard').classList.remove('flex');
+      });
+      document.querySelectorAll('.pstyle-btn').forEach(b => b.addEventListener('click', () => {
+        AudioFX.playPop();
+        state.photocardStyle = b.dataset.pstyle;
+        document.querySelectorAll('.pstyle-btn').forEach(x => {
+          x.className = 'pstyle-btn px-2.5 py-1 rounded-xl text-xs font-bold ' +
+            (x.dataset.pstyle === state.photocardStyle ? 'bg-pink-500 text-white' : 'bg-pink-50 text-pink-600');
+        });
+        drawPhotocard();
+      }));
+      document.getElementById('photocard-title').addEventListener('input', drawPhotocard);
+      document.getElementById('btn-download-photocard').addEventListener('click', () => {
+        const a = document.createElement('a');
+        a.download = `dreampop_magical_${Date.now()}.png`;
+        a.href = document.getElementById('photocard-canvas').toDataURL('image/png');
+        a.click();
+        showToast('📸 포토카드가 저장되었어요!');
+      });
+
+      // 화보집 확대
+      document.getElementById('btn-close-zoom').addEventListener('click', () => {
+        document.getElementById('modal-zoom').classList.add('hidden');
+        document.getElementById('modal-zoom').classList.remove('flex');
+      });
+      document.getElementById('btn-zoom-ref').addEventListener('click', async () => {
+        if (!state.zoomItem) return;
+        state.faceRef = { id: state.zoomItem.id, dataUrl: state.zoomItem.dataUrl, base64: state.zoomItem.base64, mime: state.zoomItem.mime };
+        await DBStore.put('meta', state.faceRef, 'faceRef');
+        document.getElementById('toggle-keep-face').checked = true;
+        AudioFX.playPop();
+        showToast('🔒 이 화보의 얼굴이 레퍼런스로 고정되었어요!');
+      });
+      document.getElementById('btn-zoom-pcard').addEventListener('click', () => {
+        if (!state.zoomItem) return;
+        document.getElementById('modal-zoom').classList.add('hidden');
+        document.getElementById('modal-zoom').classList.remove('flex');
+        openPhotocard(state.zoomItem.dataUrl);
+      });
+
+      /*************************************************************************
+       * 11. 4자리 비밀번호 잠금 화면 & 보호자 설정(API 키 / 비밀번호 변경)
+       *************************************************************************/
+      let pinInput = '';
+      const getSavedPin = () => localStorage.getItem('dream_pop_pin') || '0000';
+
+      function updatePinHint() {
+        const changed = localStorage.getItem('dream_pop_pin_changed') === '1';
+        document.getElementById('pin-default-hint').classList.toggle('hidden', changed);
+      }
+
+      function renderPinDots() {
+        const dots = document.getElementById('pin-dots').children;
+        for (let i = 0; i < 4; i++) {
+          dots[i].textContent = i < pinInput.length ? '●' : '○';
+        }
+      }
+
+      function showLockScreen() {
+        pinInput = '';
+        renderPinDots();
+        document.getElementById('lock-error').textContent = '';
+        updatePinHint();
+        document.getElementById('lock-screen').classList.remove('hidden');
+      }
+
+      function checkPin() {
+        if (pinInput === getSavedPin()) {
+          AudioFX.playMagic();
+          document.getElementById('lock-screen').classList.add('hidden');
+          pinInput = '';
+          renderPinDots();
+        } else {
+          AudioFX.playPop();
+          const card = document.getElementById('lock-card');
+          card.classList.remove('animate-pin-shake');
+          void card.offsetWidth;
+          card.classList.add('animate-pin-shake');
+          document.getElementById('lock-error').textContent = '비밀번호가 틀렸어요! 다시 입력해 주세요.';
+          pinInput = '';
+          renderPinDots();
+        }
+      }
+
+      document.querySelectorAll('.pin-key').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (pinInput.length >= 4) return;
+          AudioFX.playPop();
+          document.getElementById('lock-error').textContent = '';
+          pinInput += btn.dataset.num;
+          renderPinDots();
+          if (pinInput.length === 4) {
+            setTimeout(checkPin, 120);
+          }
+        });
+      });
+
+      document.getElementById('pin-clear').addEventListener('click', () => {
+        AudioFX.playPop();
+        pinInput = '';
+        document.getElementById('lock-error').textContent = '';
+        renderPinDots();
+      });
+
+      document.getElementById('pin-back').addEventListener('click', () => {
+        AudioFX.playPop();
+        pinInput = pinInput.slice(0, -1);
+        renderPinDots();
+      });
+
+      // 상단 🔒 잠금 버튼
+      document.getElementById('btn-lock-now').addEventListener('click', () => {
+        AudioFX.playPop();
+        showLockScreen();
+      });
+
+      // 보호자 설정 모달 열기/닫기
+      function syncApiKeyUI() {
+        const key = getActiveApiKey();
+        const badge = document.getElementById('api-key-badge');
+        document.getElementById('input-api-key').value = key;
+        if (key) {
+          badge.textContent = '✅ API 키 저장됨';
+          badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-700';
+        } else {
+          badge.textContent = '미설정';
+          badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-black bg-slate-200 text-slate-600';
+        }
+      }
+
+      function openSettingsModal() {
+        AudioFX.playPop();
+        syncApiKeyUI();
+        document.getElementById('pin-cur').value = '';
+        document.getElementById('pin-new').value = '';
+        document.getElementById('pin-confirm').value = '';
+        document.getElementById('pin-change-msg').classList.add('hidden');
+        const m = document.getElementById('modal-settings');
+        m.classList.remove('hidden'); m.classList.add('flex');
+      }
+
+      document.getElementById('btn-open-settings').addEventListener('click', openSettingsModal);
+      document.getElementById('btn-error-settings').addEventListener('click', openSettingsModal);
+      document.getElementById('btn-close-settings').addEventListener('click', () => {
+        document.getElementById('modal-settings').classList.add('hidden');
+        document.getElementById('modal-settings').classList.remove('flex');
+      });
+
+      // API 키 보기/숨기기, 저장, 삭제
+      document.getElementById('btn-toggle-api-vis').addEventListener('click', () => {
+        const inp = document.getElementById('input-api-key');
+        inp.type = inp.type === 'password' ? 'text' : 'password';
+      });
+
+      document.getElementById('btn-save-api-key').addEventListener('click', () => {
+        const val = document.getElementById('input-api-key').value.trim();
+        if (!val) {
+          showToast('API 키를 입력해 주세요!');
+          return;
+        }
+        localStorage.setItem('dream_pop_api_key', val);
+        syncApiKeyUI();
+        AudioFX.playMagic();
+        showToast('✅ Gemini API 키가 이 기기에 저장되었어요!');
+      });
+
+      document.getElementById('btn-del-api-key').addEventListener('click', () => {
+        localStorage.removeItem('dream_pop_api_key');
+        syncApiKeyUI();
+        AudioFX.playPop();
+        showToast('API 키가 삭제되었어요.');
+      });
+
+      // 입장 비밀번호 변경
+      document.getElementById('btn-save-pin').addEventListener('click', () => {
+        const cur = document.getElementById('pin-cur').value.trim();
+        const nw = document.getElementById('pin-new').value.trim();
+        const cf = document.getElementById('pin-confirm').value.trim();
+        const msg = document.getElementById('pin-change-msg');
+
+        if (cur !== getSavedPin()) {
+          msg.textContent = '현재 비밀번호가 일치하지 않아요.';
+          msg.classList.remove('hidden');
+          return;
+        }
+        if (!/^\d{4}$/.test(nw)) {
+          msg.textContent = '새 비밀번호는 숫자 4자리로 입력해 주세요.';
+          msg.classList.remove('hidden');
+          return;
+        }
+        if (nw !== cf) {
+          msg.textContent = '새 비밀번호 확인이 일치하지 않아요.';
+          msg.classList.remove('hidden');
+          return;
+        }
+
+        localStorage.setItem('dream_pop_pin', nw);
+        localStorage.setItem('dream_pop_pin_changed', '1');
+        updatePinHint();
+        msg.classList.add('hidden');
+        document.getElementById('pin-cur').value = '';
+        document.getElementById('pin-new').value = '';
+        document.getElementById('pin-confirm').value = '';
+        AudioFX.playMagic();
+        showToast('🔐 입장 비밀번호가 성공적으로 변경되었어요!');
+      });
+
+      // 앱 시작 시 항상 잠금 화면 표시
+      showLockScreen();
+    });
+  </script>
+</body>
+</html>
