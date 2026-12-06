@@ -218,11 +218,15 @@
       <!-- 비밀번호 변경 -->
       <div class="bg-purple-50/80 border-2 border-purple-100 rounded-2xl p-3.5">
         <span class="font-cute text-sm text-purple-700 block mb-1.5">🔒 입장 비밀번호 변경 (숫자 4자리)</span>
-        <div class="flex gap-1.5">
-          <input id="newPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="새 비밀번호 4자리" class="flex-1 px-3 py-2 rounded-xl bg-white border-2 border-purple-200 text-xs focus:outline-none focus:border-purple-400" />
-          <button type="button" id="savePinBtn" class="pop-btn px-4 py-2 rounded-xl bg-purple-500 text-white font-cute text-xs border border-white">
-            변경
-          </button>
+        <div class="flex flex-col gap-1.5">
+          <input id="currentPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="현재 비밀번호 4자리 입력" class="w-full px-3 py-2 rounded-xl bg-white border-2 border-purple-200 text-xs focus:outline-none focus:border-purple-400" />
+          <div class="flex gap-1.5">
+            <input id="newPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="새 비밀번호 4자리" class="flex-1 px-3 py-2 rounded-xl bg-white border-2 border-purple-200 text-xs focus:outline-none focus:border-purple-400" />
+            <button type="button" id="savePinBtn" class="pop-btn px-4 py-2 rounded-xl bg-purple-500 text-white font-cute text-xs border border-white">
+              변경
+            </button>
+          </div>
+          <p id="pinChangeErrorMsg" class="text-[11px] font-bold text-rose-500 hidden"></p>
         </div>
       </div>
     </div>
@@ -349,17 +353,19 @@
               </defs>
               <g id="chibi-bg"></g>
               <g id="chibi-root">
-                <ellipse cx="180" cy="432" rx="68" ry="12" fill="#5b3e5c" opacity="0.16" />
-                <g id="chibi-back-acc"></g>
-                <g id="chibi-hair-back"></g>
-                <g id="chibi-body"></g>
-                <g id="chibi-shoes"></g>
-                <g id="chibi-bottom"></g>
-                <g id="chibi-top"></g>
-                <g id="chibi-dress"></g>
-                <g id="chibi-hair-front"></g>
-                <g id="chibi-face"></g>
-                <g id="chibi-front-acc"></g>
+                <ellipse id="chibi-shadow" cx="180" cy="432" rx="68" ry="12" fill="#5b3e5c" opacity="0.16" />
+                <g id="chibi-pose-wrap">
+                  <g id="chibi-back-acc"></g>
+                  <g id="chibi-hair-back"></g>
+                  <g id="chibi-body"></g>
+                  <g id="chibi-shoes"></g>
+                  <g id="chibi-bottom"></g>
+                  <g id="chibi-top"></g>
+                  <g id="chibi-dress"></g>
+                  <g id="chibi-hair-front"></g>
+                  <g id="chibi-face"></g>
+                  <g id="chibi-front-acc"></g>
+                </g>
               </g>
             </svg>
             <div class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-white/85 backdrop-blur text-[10px] font-bold text-pink-500 border border-pink-100 shadow-sm">
@@ -677,6 +683,8 @@
 
   <!-- ===================== 1. 잠금 화면 & 보호자 설정 최우선 독립 스크립트 ===================== -->
   <script>
+    const apiKey = ""; // Gemini 미리보기(Canvas) 런타임 자동 주입용
+
     (function initPinAndSettings() {
       const PIN_KEY = 'dreampop_magical_pin_v1';
       const API_KEY_STORAGE = 'dreampop_magical_apikey_v1';
@@ -769,6 +777,9 @@
         if (k) {
           apiStatusBadge.textContent = '등록됨 ✓';
           apiStatusBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700';
+        } else if (apiKey) {
+          apiStatusBadge.textContent = '미리보기 자동 연결 ✓';
+          apiStatusBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700';
         } else {
           apiStatusBadge.textContent = '미등록';
           apiStatusBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-600';
@@ -777,6 +788,11 @@
 
       function openSettings() {
         syncApiUI();
+        document.getElementById('currentPinInput').value = '';
+        document.getElementById('newPinInput').value = '';
+        const errEl = document.getElementById('pinChangeErrorMsg');
+        errEl.textContent = '';
+        errEl.classList.add('hidden');
         settingsModal.classList.remove('hidden');
         settingsModal.classList.add('flex');
       }
@@ -817,13 +833,29 @@
       });
 
       document.getElementById('savePinBtn').addEventListener('click', () => {
-        const np = document.getElementById('newPinInput').value.trim();
+        const curInput = document.getElementById('currentPinInput');
+        const newInput = document.getElementById('newPinInput');
+        const errEl = document.getElementById('pinChangeErrorMsg');
+        const cur = curInput.value.trim();
+        const np = newInput.value.trim();
+
+        if (cur !== getSavedPin()) {
+          errEl.textContent = '현재 비밀번호가 일치하지 않아요!';
+          errEl.classList.remove('hidden');
+          window.showToast && window.showToast('현재 비밀번호를 정확히 입력해 주세요!');
+          return;
+        }
         if (!/^\d{4}$/.test(np)) {
-          window.showToast && window.showToast('비밀번호는 숫자 4자리로 입력해 주세요!');
+          errEl.textContent = '새 비밀번호는 숫자 4자리로 입력해 주세요!';
+          errEl.classList.remove('hidden');
+          window.showToast && window.showToast('새 비밀번호는 숫자 4자리로 입력해 주세요!');
           return;
         }
         localStorage.setItem(PIN_KEY, np);
-        document.getElementById('newPinInput').value = '';
+        curInput.value = '';
+        newInput.value = '';
+        errEl.textContent = '';
+        errEl.classList.add('hidden');
         window.showToast && window.showToast('🔒 입장 비밀번호가 변경되었어요!');
       });
 
@@ -1388,14 +1420,68 @@
       }
       document.getElementById('chibi-hair-back').innerHTML = hb;
 
-      // 4) 바디
+      // 4) 포즈별 바디, 팔, 다리, 그림자 변형
+      const po = c.pose || 'peace';
+      const poseWrap = document.getElementById('chibi-pose-wrap');
+      const shadowEl = document.getElementById('chibi-shadow');
+      if (po === 'jump') {
+        poseWrap.setAttribute('transform', 'translate(0, -24)');
+        shadowEl.setAttribute('rx', '50');
+        shadowEl.setAttribute('ry', '8');
+        shadowEl.setAttribute('opacity', '0.11');
+      } else if (po === 'ending') {
+        poseWrap.setAttribute('transform', 'rotate(-2.5 180 340)');
+        shadowEl.setAttribute('rx', '68');
+        shadowEl.setAttribute('ry', '12');
+        shadowEl.setAttribute('opacity', '0.16');
+      } else if (po === 'magic_pose') {
+        poseWrap.setAttribute('transform', 'rotate(3 180 340)');
+        shadowEl.setAttribute('rx', '64');
+        shadowEl.setAttribute('ry', '11');
+        shadowEl.setAttribute('opacity', '0.15');
+      } else {
+        poseWrap.setAttribute('transform', '');
+        shadowEl.setAttribute('rx', '68');
+        shadowEl.setAttribute('ry', '12');
+        shadowEl.setAttribute('opacity', '0.16');
+      }
+
+      // 포즈별 팔 경로
+      let leftArm = `<path d="M142 266 C120 278 112 315 116 346 C120 356 134 354 136 342 C138 320 144 298 152 284" fill="#ffe6da"/>`;
+      let rightArm = `<path d="M218 266 C240 278 248 315 244 346 C240 356 226 354 224 342 C222 320 216 298 208 284" fill="#ffe6da"/>`;
+      if (po === 'peace') {
+        rightArm = `<path d="M218 266 C248 258 264 232 254 210 C248 198 234 202 232 214 C236 232 226 248 210 280" fill="#ffe6da"/>`;
+      } else if (po === 'cheekheart' || po === 'ending') {
+        leftArm = `<path d="M142 266 C112 258 98 234 114 214 C122 204 134 210 132 222 C126 238 136 252 150 280" fill="#ffe6da"/>`;
+        rightArm = `<path d="M218 266 C248 258 262 234 246 214 C238 204 226 210 228 222 C234 238 224 252 210 280" fill="#ffe6da"/>`;
+      } else if (po === 'magic_pose') {
+        leftArm = `<path d="M142 266 C110 264 88 284 82 298 C78 308 90 316 100 308 C114 296 130 288 150 284" fill="#ffe6da"/>`;
+        rightArm = `<path d="M218 266 C250 250 274 218 278 194 C280 182 266 178 260 190 C252 212 236 238 212 278" fill="#ffe6da"/>`;
+      } else if (po === 'twoheart') {
+        leftArm = `<path d="M142 266 C94 236 88 130 148 92 C160 86 168 98 156 108 C112 136 116 218 152 278" fill="#ffe6da"/>`;
+        rightArm = `<path d="M218 266 C266 236 272 130 212 92 C200 86 192 98 204 108 C248 136 244 218 208 278" fill="#ffe6da"/>`;
+      } else if (po === 'jump') {
+        leftArm = `<path d="M142 266 C110 248 86 220 82 204 C80 192 94 188 100 198 C108 216 126 240 150 278" fill="#ffe6da"/>`;
+        rightArm = `<path d="M218 266 C250 248 274 220 278 204 C280 192 266 188 260 198 C252 216 234 240 210 278" fill="#ffe6da"/>`;
+      }
+
+      // 포즈별 다리 경로
+      let leftLeg = `<path d="M150 352 L148 418 C148 428 168 428 170 418 L175 362" fill="#ffe6da"/>`;
+      let rightLeg = `<path d="M210 352 L212 418 C212 428 192 428 190 418 L185 362" fill="#ffe6da"/>`;
+      if (po === 'jump') {
+        leftLeg = `<path d="M150 352 L130 398 C126 408 144 416 150 406 L175 362" fill="#ffe6da"/>`;
+        rightLeg = `<path d="M210 352 L230 398 C234 408 216 416 210 406 L185 362" fill="#ffe6da"/>`;
+      } else if (po === 'magic_pose') {
+        rightLeg = `<path d="M210 352 L226 400 C230 410 212 416 206 406 L185 362" fill="#ffe6da"/>`;
+      }
+
       document.getElementById('chibi-body').innerHTML = `
         <g stroke="${INK}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
           <rect x="168" y="236" width="24" height="24" rx="10" fill="#ffe6da"/>
-          <path d="M142 266 C120 278 112 315 116 346 C120 356 134 354 136 342 C138 320 144 298 152 284" fill="#ffe6da"/>
-          <path d="M218 266 C240 278 248 315 244 346 C240 356 226 354 224 342 C222 320 216 298 208 284" fill="#ffe6da"/>
-          <path d="M150 352 L148 418 C148 428 168 428 170 418 L175 362" fill="#ffe6da"/>
-          <path d="M210 352 L212 418 C212 428 192 428 190 418 L185 362" fill="#ffe6da"/>
+          ${leftArm}
+          ${rightArm}
+          ${leftLeg}
+          ${rightLeg}
           <path d="M142 260 Q180 250 218 260 L214 358 L146 358 Z" fill="#ffe6da"/>
           <rect x="150" y="276" width="60" height="76" rx="10" fill="#ffffff" stroke="#f5b8d5" stroke-width="2.2"/>
           <ellipse cx="98" cy="182" rx="11" ry="14" fill="#ffe6da"/>
@@ -1404,18 +1490,22 @@
         </g>
       `;
 
-      // 5) 신발
+      // 5) 신발 (포즈별 발 위치 반영)
       const shCol = {
         maryjane: '#443248', sneakers: '#ff8ec2', longboots: '#ffffff', bunny_boots: '#fff5fa',
-        ballet: '#ffb3d9', warmer_loafer: '#7d5243', g_glass_shoe: '#d6f5ff',
-        g_angel_shoe: '#ffffff', g_rose_shoe: '#ff7eb6', g_star_boots: '#c2a3ff'
+        ballet: '#ffb3d9', warmer_loafer: '#7d5243', ribbon_boots: '#ffb3d9', jelly_sandal: '#82c8ff', bear_slipper: '#d9a06c',
+        g_glass_shoe: '#d6f5ff', g_angel_shoe: '#ffffff', g_rose_shoe: '#ff7eb6', g_star_boots: '#c2a3ff'
       }[c.shoes] || '#443248';
-      const isHigh = ['longboots', 'warmer_loafer', 'bunny_boots', 'g_star_boots'].includes(c.shoes);
+      const isHigh = ['longboots', 'warmer_loafer', 'bunny_boots', 'ribbon_boots', 'g_star_boots'].includes(c.shoes);
+      const lShoeX = po === 'jump' ? 138 : 158;
+      const lShoeY = po === 'jump' ? 404 : 420;
+      const rShoeX = po === 'jump' ? 222 : po === 'magic_pose' ? 218 : 202;
+      const rShoeY = po === 'jump' ? 404 : po === 'magic_pose' ? 406 : 420;
       document.getElementById('chibi-shoes').innerHTML = `
         <g stroke="${INK}" stroke-width="2.8" stroke-linejoin="round">
-          ${isHigh ? `<rect x="145" y="380" width="27" height="36" rx="6" fill="#fff"/><rect x="188" y="380" width="27" height="36" rx="6" fill="#fff"/>` : ''}
-          <ellipse cx="158" cy="420" rx="18" ry="11" fill="${shCol}"/>
-          <ellipse cx="202" cy="420" rx="18" ry="11" fill="${shCol}"/>
+          ${isHigh ? `<rect x="${lShoeX - 13}" y="${lShoeY - 36}" width="26" height="34" rx="6" fill="#fff"/><rect x="${rShoeX - 13}" y="${rShoeY - 36}" width="26" height="34" rx="6" fill="#fff"/>` : ''}
+          <ellipse cx="${lShoeX}" cy="${lShoeY}" rx="18" ry="11" fill="${shCol}"/>
+          <ellipse cx="${rShoeX}" cy="${rShoeY}" rx="18" ry="11" fill="${shCol}"/>
         </g>
       `;
 
@@ -1459,8 +1549,12 @@
 
         document.getElementById('chibi-top').innerHTML = `
           <g stroke="${INK}" stroke-width="3" stroke-linejoin="round">
-            <path d="M142 260 C118 274 110 310 112 336 L136 336 L150 286 Z" fill="${tc.main}"/>
-            <path d="M218 260 C242 274 250 310 248 336 L224 336 L210 286 Z" fill="${tc.main}"/>
+            ${po === 'jump' || po === 'twoheart' || po === 'cheekheart' || po === 'ending'
+              ? `<ellipse cx="136" cy="272" rx="16" ry="14" fill="${tc.main}"/><ellipse cx="224" cy="272" rx="16" ry="14" fill="${tc.main}"/>`
+              : po === 'peace' || po === 'magic_pose'
+                ? `<path d="M142 260 C118 274 110 310 112 336 L136 336 L150 286 Z" fill="${tc.main}"/><ellipse cx="224" cy="272" rx="16" ry="14" fill="${tc.main}"/>`
+                : `<path d="M142 260 C118 274 110 310 112 336 L136 336 L150 286 Z" fill="${tc.main}"/><path d="M218 260 C242 274 250 310 248 336 L224 336 L210 286 Z" fill="${tc.main}"/>`
+            }
             <path d="M142 260 Q180 252 218 260 L216 336 L144 336 Z" fill="${tc.main}"/>
             ${c.top === 'blouse' || c.top === 'sailor' ? `<path d="M180 278 L166 292 L180 286 L194 292 Z" fill="#ff5ca8" stroke="none"/>` : ''}
             ${c.top === 'cardigan' ? `<rect x="168" y="262" width="24" height="72" fill="#ffffff" stroke="none"/>` : ''}
@@ -1504,8 +1598,24 @@
         ${mouth}
       `;
 
-      // 9) 앞 소품/마법봉/왕관/펫
+      // 9) 앞 소품/마법봉/왕관/펫 + 포즈 포인트 이펙트
       let front = '';
+      if (po === 'peace') {
+        front += `<text x="236" y="218" font-size="28">✌️</text>`;
+      } else if (po === 'cheekheart') {
+        front += `<text x="102" y="220" font-size="20">🩷</text><text x="238" y="220" font-size="20">🩷</text>`;
+      } else if (po === 'ending') {
+        front += `<text x="96" y="216" font-size="20">✨</text><text x="242" y="216" font-size="20">🌟</text>`;
+      } else if (po === 'magic_pose') {
+        front += `<ellipse cx="180" cy="310" rx="95" ry="26" fill="none" stroke="#ffe07d" stroke-width="4" stroke-dasharray="10 8" opacity="0.85" transform="rotate(-14 180 310)"/>
+                  <text x="262" y="192" font-size="26">✨</text><text x="72" y="316" font-size="22">⭐</text>`;
+      } else if (po === 'twoheart') {
+        front += `<text x="162" y="96" font-size="34">💖</text>`;
+      } else if (po === 'jump') {
+        front += `<text x="70" y="200" font-size="22">✨</text><text x="266" y="200" font-size="22">✨</text>
+                  <path d="M126 426 Q180 444 234 426" fill="none" stroke="#ff8ec2" stroke-width="3.5" stroke-dasharray="6 6" opacity="0.7"/>`;
+      }
+
       c.acc.forEach(aId => {
         const it = DB.acc.find(x => x.id === aId);
         if (!it) return;
@@ -1627,8 +1737,8 @@ ${guard}`;
     let tipTimer = null;
     async function renderAIPhoto() {
       if (state.isGenerating) return;
-      // 저장된 키가 있으면 사용하고, 없으면 빈 문자열("")로 호출해 Gemini 미리보기(Canvas) 런타임 키가 자동 주입되도록 함
-      const apiKey = window.getSavedGeminiApiKey ? window.getSavedGeminiApiKey() : "";
+      // 보호자 설정에 저장된 키가 우선, 없으면 Gemini 미리보기(Canvas) 자동 주입 apiKey 사용
+      const activeApiKey = (window.getSavedGeminiApiKey ? window.getSavedGeminiApiKey() : "") || apiKey;
 
       window.AudioFX.playShutter();
       switchStageView('ai');
@@ -1678,7 +1788,7 @@ ${guard}`;
         let lastErr = null;
         for (const model of models) {
           try {
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${activeApiKey}`;
             result = await fetchWithRetry(url, payload, 1);
             break;
           } catch (e) {
@@ -1732,7 +1842,7 @@ ${guard}`;
       } catch (e) {
         let msg = '네트워크 상태를 확인하고 다시 시도해 주세요.';
         if (e.status === 400 || e.status === 403) {
-          msg = apiKey
+          msg = activeApiKey
             ? '등록된 API 키가 올바르지 않거나 권한이 없어요. ⚙️ 설정에서 키를 확인해 주세요.'
             : '외부 웹사이트에서는 ⚙️ 설정에 Gemini API 키를 등록해야 화보를 찍을 수 있어요!';
         } else if (e.status === 429) msg = 'API 호출 한도에 도달했어요. 결제 잔액이나 한도를 확인해 주세요.';
@@ -2204,7 +2314,6 @@ ${guard}`;
       m.classList.remove('gacha-shaking'); void m.offsetWidth; m.classList.add('gacha-shaking');
 
       setTimeout(() => {
-        // 미보유 아이템이 있으면 75% 확률로 새 아이템 우선 등장
         const unowned = GACHA_POOL.filter(x => !state.unlocked.includes(x.id));
         const picked = (unowned.length && Math.random() < 0.75)
           ? unowned[Math.floor(Math.random() * unowned.length)]
